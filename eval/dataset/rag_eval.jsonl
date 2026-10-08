@@ -1,0 +1,215 @@
+{"id": "r001", "query": "定制商品能不能七天无理由退货", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["定制", "无理由"], "category": "single_hop"}
+{"id": "r002", "query": "满59包邮吗偏远地区呢", "relevant_doc_ids": ["shipping", "coupons"], "gold_answer_contains": ["59", "偏远"], "category": "multi_hop"}
+{"id": "r003", "query": "质量问题运费谁承担", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["质量", "运费"], "category": "single_hop"}
+{"id": "r004", "query": "电子发票多久能开", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["发票"], "category": "single_hop"}
+{"id": "r005", "query": "数码保修多长时间", "relevant_doc_ids": ["warranty"], "gold_answer_contains": ["12"], "category": "single_hop"}
+{"id": "r006", "query": "花呗可以分期吗", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["花呗"], "category": "single_hop"}
+{"id": "r007", "query": "订单多久不支付会取消", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["30"], "category": "single_hop"}
+{"id": "r008", "query": "积分怎么抵钱", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["积分"], "category": "single_hop"}
+{"id": "r009", "query": "客服工作时间到几点", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["9:00"], "category": "single_hop"}
+{"id": "r010", "query": "夜间能不能审核退款", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["夜间"], "category": "single_hop"}
+{"id": "r011", "query": "拆封的数码产品能无理由退吗", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["拆封"], "category": "single_hop"}
+{"id": "r012", "query": "质量问题要在几天内提交凭证", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["15"], "category": "single_hop"}
+{"id": "r013", "query": "超过7天又没有质量问题能退吗", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["不能"], "category": "single_hop"}
+{"id": "r014", "query": "贴身服饰洗了还能退吗", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["洗涤"], "category": "single_hop"}
+{"id": "r015", "query": "江浙沪多久发货", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["48"], "category": "single_hop"}
+{"id": "r016", "query": "新疆要多久能到", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["偏远"], "category": "single_hop"}
+{"id": "r017", "query": "偏远附加费多少钱", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["8"], "category": "single_hop"}
+{"id": "r018", "query": "支付后多久没发货可以催", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["48"], "category": "single_hop"}
+{"id": "r019", "query": "物流停滞多久可以找客服", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["48"], "category": "single_hop"}
+{"id": "r020", "query": "家居百货保修几个月", "relevant_doc_ids": ["warranty"], "gold_answer_contains": ["3"], "category": "single_hop"}
+{"id": "r021", "query": "进水了能保修吗", "relevant_doc_ids": ["warranty"], "gold_answer_contains": ["进液"], "category": "single_hop"}
+{"id": "r022", "query": "保修检测要多久", "relevant_doc_ids": ["warranty"], "gold_answer_contains": ["3-7"], "category": "single_hop"}
+{"id": "r023", "query": "NEW10满多少能用", "relevant_doc_ids": ["coupons"], "gold_answer_contains": ["99"], "category": "single_hop"}
+{"id": "r024", "query": "新客券能和品类券叠加吗", "relevant_doc_ids": ["coupons"], "gold_answer_contains": ["叠加"], "category": "single_hop"}
+{"id": "r025", "query": "包邮券能抵偏远附加费吗", "relevant_doc_ids": ["coupons", "shipping"], "gold_answer_contains": ["偏远"], "category": "multi_hop"}
+{"id": "r026", "query": "积分能不能抵运费", "relevant_doc_ids": ["faq", "coupons"], "gold_answer_contains": ["运费"], "category": "multi_hop"}
+{"id": "r027", "query": "定制商品能用NEW10吗", "relevant_doc_ids": ["coupons"], "gold_answer_contains": ["定制"], "category": "single_hop"}
+{"id": "r028", "query": "退款原路返回多久到账", "relevant_doc_ids": ["return_policy"], "gold_answer_contains": ["1-3"], "category": "single_hop"}
+{"id": "r029", "query": "签收后要不要检查包装", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["包装"], "category": "single_hop"}
+{"id": "r030", "query": "电子发票能拆分开吗", "relevant_doc_ids": ["faq"], "gold_answer_contains": ["拆分"], "category": "single_hop"}
+{"id": "r031", "query": "私拆耳机还保修吗", "relevant_doc_ids": ["warranty"], "gold_answer_contains": ["私拆"], "category": "single_hop"}
+{"id": "r032", "query": "预售商品按什么时间发货", "relevant_doc_ids": ["shipping"], "gold_answer_contains": ["预售"], "category": "single_hop"}
+{"id": "r033", "query": "耳机绑定序列号后还能七天无理由吗", "relevant_doc_ids": ["return_electronics"], "gold_answer_contains": ["激活"], "category": "single_hop"}
+{"id": "r034", "query": "衣服洗了还能退吗尺码差多少算质量问题", "relevant_doc_ids": ["return_apparel", "exchange_size"], "gold_answer_contains": ["洗涤"], "category": "multi_hop"}
+{"id": "r035", "query": "生鲜拆封了能退吗变质怎么赔", "relevant_doc_ids": ["return_food"], "gold_answer_contains": ["拆封"], "category": "single_hop"}
+{"id": "r036", "query": "定制文案下单后还能改多久", "relevant_doc_ids": ["return_custom"], "gold_answer_contains": ["2 小时"], "category": "single_hop"}
+{"id": "r037", "query": "同一件衣服最多能换几次", "relevant_doc_ids": ["exchange_size"], "gold_answer_contains": ["2 次"], "category": "single_hop"}
+{"id": "r038", "query": "漏发了要多久补发", "relevant_doc_ids": ["missing_wrong_item"], "gold_answer_contains": ["24"], "category": "single_hop"}
+{"id": "r039", "query": "花呗退款额度什么时候恢复", "relevant_doc_ids": ["refund_timeline"], "gold_answer_contains": ["花呗"], "category": "single_hop"}
+{"id": "r040", "query": "上门取件码是什么开头多少钱", "relevant_doc_ids": ["pickup_return"], "gold_answer_contains": ["QM"], "category": "single_hop"}
+{"id": "r041", "query": "舟山岛屿运费怎么算", "relevant_doc_ids": ["shipping_remote"], "gold_answer_contains": ["15"], "category": "single_hop"}
+{"id": "r042", "query": "拆单发货会不会收两次运费", "relevant_doc_ids": ["shipping_split"], "gold_answer_contains": ["不重复"], "category": "single_hop"}
+{"id": "r043", "query": "货到付款手续费多少哪些地区支持", "relevant_doc_ids": ["shipping_cod"], "gold_answer_contains": ["6"], "category": "single_hop"}
+{"id": "r044", "query": "显示已签收但没收到货怎么办", "relevant_doc_ids": ["logistics_exception"], "gold_answer_contains": ["丢件"], "category": "single_hop"}
+{"id": "r045", "query": "已经有运单号了还能改到外省吗", "relevant_doc_ids": ["shipping_address"], "gold_answer_contains": ["跨省"], "category": "single_hop"}
+{"id": "r046", "query": "充电电池保修多久", "relevant_doc_ids": ["warranty_battery"], "gold_answer_contains": ["6"], "category": "single_hop"}
+{"id": "r047", "query": "空调安装打孔超过两个收费吗", "relevant_doc_ids": ["install_appliance"], "gold_answer_contains": ["打孔"], "category": "single_hop"}
+{"id": "r048", "query": "过保上门检测费多少钱", "relevant_doc_ids": ["repair_onsite"], "gold_answer_contains": ["60"], "category": "single_hop"}
+{"id": "r049", "query": "镀金饰品保修几天", "relevant_doc_ids": ["warranty_jewelry"], "gold_answer_contains": ["30"], "category": "single_hop"}
+{"id": "r050", "query": "花呗12期大概费率多少", "relevant_doc_ids": ["installment_huabei"], "gold_answer_contains": ["0.75"], "category": "single_hop"}
+{"id": "r051", "query": "专票要几个工作日能开", "relevant_doc_ids": ["invoice_vat"], "gold_answer_contains": ["5"], "category": "single_hop"}
+{"id": "r052", "query": "PLUS会员每月几张运费券", "relevant_doc_ids": ["membership_plus"], "gold_answer_contains": ["3"], "category": "single_hop"}
+{"id": "r053", "query": "积分过期是几个月", "relevant_doc_ids": ["points_expiry"], "gold_answer_contains": ["24"], "category": "single_hop"}
+{"id": "r054", "query": "客服能不能要我短信验证码", "relevant_doc_ids": ["account_security"], "gold_answer_contains": ["验证码"], "category": "single_hop"}
+{"id": "r055", "query": "礼品卡最小面值多少不能提现吗", "relevant_doc_ids": ["gift_card"], "gold_answer_contains": ["50"], "category": "single_hop"}
+{"id": "r056", "query": "T恤M码胸围是多少", "relevant_doc_ids": ["size_guide"], "gold_answer_contains": ["96"], "category": "single_hop"}
+{"id": "r057", "query": "直播定金尾款开始后还能退吗", "relevant_doc_ids": ["live_presale"], "gold_answer_contains": ["定金"], "category": "single_hop"}
+{"id": "r058", "query": "跨境购能七天无理由吗清关多久", "relevant_doc_ids": ["cross_border"], "gold_answer_contains": ["清关"], "category": "single_hop"}
+{"id": "r059", "query": "投诉一般多久必须回复", "relevant_doc_ids": ["complaint_sla"], "gold_answer_contains": ["24"], "category": "single_hop"}
+{"id": "r060", "query": "凌晨能转人工退款审核吗", "relevant_doc_ids": ["handoff_hours"], "gold_answer_contains": ["9:00"], "category": "single_hop"}
+{"id": "r061", "query": "价保几天价差多少可以补", "relevant_doc_ids": ["price_protect"], "gold_answer_contains": ["15"], "category": "single_hop"}
+{"id": "r062", "query": "到货通知保留多久", "relevant_doc_ids": ["restock_notify"], "gold_answer_contains": ["30"], "category": "single_hop"}
+{"id": "r063", "query": "礼品包装多少钱发票给谁", "relevant_doc_ids": ["packaging_gift"], "gold_answer_contains": ["8"], "category": "single_hop"}
+{"id": "r064", "query": "客服可以查看我完整手机号吗", "relevant_doc_ids": ["privacy_cs"], "gold_answer_contains": ["后 4 位"], "category": "single_hop"}
+{"id": "r065", "query": "秒杀能用NEW10吗能不能叠加PLUS运费券", "relevant_doc_ids": ["promo_stacking", "membership_plus"], "gold_answer_contains": ["秒杀"], "category": "multi_hop"}
+{"id": "r066", "query": "注销账号后订单记录保留多久", "relevant_doc_ids": ["account_cancel"], "gold_answer_contains": ["3 年"], "category": "single_hop"}
+{"id": "r067", "query": "一个手机号能注册几个账号", "relevant_doc_ids": ["account_register"], "gold_answer_contains": ["一个手机号"], "category": "single_hop"}
+{"id": "r068", "query": "服务失误补偿券叫什么", "relevant_doc_ids": ["aftersale_compensation"], "gold_answer_contains": ["COMP10"], "category": "single_hop"}
+{"id": "r069", "query": "保价申请后多久到账", "relevant_doc_ids": ["price_protect"], "gold_answer_contains": ["24 小时"], "category": "single_hop"}
+{"id": "r070", "query": "一般投诉24小时没解决能升级吗", "relevant_doc_ids": ["complaint_escalation"], "gold_answer_contains": ["升级投诉"], "category": "single_hop"}
+{"id": "r071", "query": "品类券能和新人券叠加吗", "relevant_doc_ids": ["coupon_category"], "gold_answer_contains": ["不可叠加"], "category": "single_hop"}
+{"id": "r072", "query": "新人券满多少减多少", "relevant_doc_ids": ["coupon_new_user"], "gold_answer_contains": ["满 99 减 10"], "category": "single_hop"}
+{"id": "r073", "query": "同款换颜色要补差价吗", "relevant_doc_ids": ["exchange_color"], "gold_answer_contains": ["不补差价"], "category": "single_hop"}
+{"id": "r074", "query": "凌晨两点能转人工吗", "relevant_doc_ids": ["handoff_after_hours"], "gold_answer_contains": ["00:00-9:00"], "category": "single_hop"}
+{"id": "r075", "query": "嵌入式蒸烤箱安装谁预约", "relevant_doc_ids": ["install_kitchen"], "gold_answer_contains": ["48 小时"], "category": "single_hop"}
+{"id": "r076", "query": "安装二次上门用户原因收费多少", "relevant_doc_ids": ["install_revisit"], "gold_answer_contains": ["30 元"], "category": "single_hop"}
+{"id": "r077", "query": "信用卡分期最多多少期", "relevant_doc_ids": ["installment_bank"], "gold_answer_contains": ["24 期"], "category": "single_hop"}
+{"id": "r078", "query": "免息分期通常几期", "relevant_doc_ids": ["installment_interest_free"], "gold_answer_contains": ["3 期或 6 期"], "category": "single_hop"}
+{"id": "r079", "query": "电子发票什么时候开", "relevant_doc_ids": ["invoice_electronics"], "gold_answer_contains": ["确认收货后 48 小时"], "category": "single_hop"}
+{"id": "r080", "query": "纸质专票丢了怎么办", "relevant_doc_ids": ["invoice_lost"], "gold_answer_contains": ["记账联复印件"], "category": "single_hop"}
+{"id": "r081", "query": "发票红冲跨月要多久", "relevant_doc_ids": ["invoice_reissue"], "gold_answer_contains": ["3 个工作日"], "category": "single_hop"}
+{"id": "r082", "query": "企业抬头要填什么", "relevant_doc_ids": ["invoice_title"], "gold_answer_contains": ["纳税人识别号"], "category": "single_hop"}
+{"id": "r083", "query": "运输破损签收后多久内报", "relevant_doc_ids": ["logistics_damage"], "gold_answer_contains": ["48 小时"], "category": "single_hop"}
+{"id": "r084", "query": "物流轨迹多久更新一次", "relevant_doc_ids": ["logistics_track"], "gold_answer_contains": ["4-6 小时"], "category": "single_hop"}
+{"id": "r085", "query": "生日礼包含什么", "relevant_doc_ids": ["membership_birthday"], "gold_answer_contains": ["BDAY20"], "category": "single_hop"}
+{"id": "r086", "query": "成长值多少到V2", "relevant_doc_ids": ["membership_growth"], "gold_answer_contains": ["2000"], "category": "single_hop"}
+{"id": "r087", "query": "漏发配件审核后多久补发", "relevant_doc_ids": ["missing_accessory"], "gold_answer_contains": ["24 小时"], "category": "single_hop"}
+{"id": "r088", "query": "对公转账最低多少金额", "relevant_doc_ids": ["payment_corporate"], "gold_answer_contains": ["5000 元"], "category": "single_hop"}
+{"id": "r089", "query": "重复扣款多久退回", "relevant_doc_ids": ["payment_failed"], "gold_answer_contains": ["1-3 个工作日"], "category": "single_hop"}
+{"id": "r090", "query": "外卡退款多久到账", "relevant_doc_ids": ["payment_foreign_card"], "gold_answer_contains": ["5-10 个工作日"], "category": "single_hop"}
+{"id": "r091", "query": "什么情况会触发支付风控", "relevant_doc_ids": ["payment_risk"], "gold_answer_contains": ["异地登录"], "category": "single_hop"}
+{"id": "r092", "query": "上门取件换货取件码前缀", "relevant_doc_ids": ["pickup_exchange"], "gold_answer_contains": ["QM"], "category": "single_hop"}
+{"id": "r093", "query": "取件前多久可以改约", "relevant_doc_ids": ["pickup_reschedule"], "gold_answer_contains": ["4 小时"], "category": "single_hop"}
+{"id": "r094", "query": "积分怎么获取", "relevant_doc_ids": ["points_earn"], "gold_answer_contains": ["1 元积 1 分"], "category": "single_hop"}
+{"id": "r095", "query": "100积分抵多少钱", "relevant_doc_ids": ["points_exchange"], "gold_answer_contains": ["1 元"], "category": "single_hop"}
+{"id": "r096", "query": "套装退货能只退一件吗", "relevant_doc_ids": ["product_bundle"], "gold_answer_contains": ["整套退回"], "category": "single_hop"}
+{"id": "r097", "query": "定制商品文案多久能改", "relevant_doc_ids": ["product_custom_order"], "gold_answer_contains": ["2 小时"], "category": "single_hop"}
+{"id": "r098", "query": "每场秒杀限购几件", "relevant_doc_ids": ["promo_flash"], "gold_answer_contains": ["1-2 件"], "category": "single_hop"}
+{"id": "r099", "query": "拼团多久不成团自动退款", "relevant_doc_ids": ["promo_group"], "gold_answer_contains": ["24 小时"], "category": "single_hop"}
+{"id": "r100", "query": "组合支付退款怎么退", "relevant_doc_ids": ["refund_method"], "gold_answer_contains": ["各渠道实付比例"], "category": "single_hop"}
+{"id": "r101", "query": "部分退款退款单号前缀", "relevant_doc_ids": ["refund_partial"], "gold_answer_contains": ["RF"], "category": "single_hop"}
+{"id": "r102", "query": "寄修单号是什么开头", "relevant_doc_ids": ["repair_mail"], "gold_answer_contains": ["JX"], "category": "single_hop"}
+{"id": "r103", "query": "上门维修预约后多久联系", "relevant_doc_ids": ["repair_appointment"], "gold_answer_contains": ["48 小时"], "category": "single_hop"}
+{"id": "r104", "query": "汽车用品已安装能退吗", "relevant_doc_ids": ["return_auto"], "gold_answer_contains": ["质量问题售后"], "category": "single_hop"}
+{"id": "r105", "query": "母婴奶粉拆封能退吗", "relevant_doc_ids": ["return_baby"], "gold_answer_contains": ["拆封"], "category": "single_hop"}
+{"id": "r106", "query": "美妆过敏怎么申请退款", "relevant_doc_ids": ["return_beauty"], "gold_answer_contains": ["医院证明"], "category": "single_hop"}
+{"id": "r107", "query": "音像制品拆封能退吗", "relevant_doc_ids": ["return_books"], "gold_answer_contains": ["拆封"], "category": "single_hop"}
+{"id": "r108", "query": "定制家具能无理由退吗", "relevant_doc_ids": ["return_furniture"], "gold_answer_contains": ["定制家具"], "category": "single_hop"}
+{"id": "r109", "query": "奢侈品退货要保价吗", "relevant_doc_ids": ["return_luxury"], "gold_answer_contains": ["保价"], "category": "single_hop"}
+{"id": "r110", "query": "宠物食品拆封能退吗", "relevant_doc_ids": ["return_pet"], "gold_answer_contains": ["拆封"], "category": "single_hop"}
+{"id": "r111", "query": "药品拆封能退吗", "relevant_doc_ids": ["return_pharmacy"], "gold_answer_contains": ["非质量问题不支持"], "category": "single_hop"}
+{"id": "r112", "query": "运动鞋穿过能退吗", "relevant_doc_ids": ["return_sports"], "gold_answer_contains": ["使用痕迹"], "category": "single_hop"}
+{"id": "r113", "query": "冷链覆盖多少个城市", "relevant_doc_ids": ["shipping_fresh"], "gold_answer_contains": ["300 余个城市"], "category": "single_hop"}
+{"id": "r114", "query": "节假日发货顺延吗", "relevant_doc_ids": ["shipping_holiday"], "gold_answer_contains": ["顺延"], "category": "single_hop"}
+{"id": "r115", "query": "签收时发现包装破损怎么办", "relevant_doc_ids": ["shipping_inspect"], "gold_answer_contains": ["拒收"], "category": "single_hop"}
+{"id": "r116", "query": "大件无电梯搬运费谁出", "relevant_doc_ids": ["shipping_large"], "gold_answer_contains": ["买家承担"], "category": "single_hop"}
+{"id": "r117", "query": "就近仓缺货怎么办", "relevant_doc_ids": ["shipping_multi_warehouse"], "gold_answer_contains": ["自动切换"], "category": "single_hop"}
+{"id": "r118", "query": "大促发货时效多久", "relevant_doc_ids": ["shipping_peak"], "gold_answer_contains": ["72 小时"], "category": "single_hop"}
+{"id": "r119", "query": "驿站保留包裹几天", "relevant_doc_ids": ["shipping_station"], "gold_answer_contains": ["7 天"], "category": "single_hop"}
+{"id": "r120", "query": "配送超时赔付多少钱", "relevant_doc_ids": ["shipping_timeout"], "gold_answer_contains": ["5 元"], "category": "single_hop"}
+{"id": "r121", "query": "欧码40脚长多少", "relevant_doc_ids": ["size_shoes"], "gold_answer_contains": ["25.0cm"], "category": "single_hop"}
+{"id": "r122", "query": "手机保修多久", "relevant_doc_ids": ["warranty_phone"], "gold_answer_contains": ["12 个月"], "category": "single_hop"}
+{"id": "r123", "query": "大家电主要部件保修多久", "relevant_doc_ids": ["warranty_appliance"], "gold_answer_contains": ["36 个月"], "category": "single_hop"}
+{"id": "r124", "query": "延保能转让吗", "relevant_doc_ids": ["warranty_extend"], "gold_answer_contains": ["不可转让"], "category": "single_hop"}
+{"id": "r125", "query": "进水保修判定依据", "relevant_doc_ids": ["warranty_liquid"], "gold_answer_contains": ["防潮标变色"], "category": "single_hop"}
+{"id": "r126", "query": "定制杯过7天有质量问题能退吗运费谁出", "relevant_doc_ids": ["return_custom", "return_policy"], "gold_answer_contains": ["质量问题", "运费"], "category": "multi_hop"}
+{"id": "r127", "query": "定制商品质量问题退款能用NEW10吗", "relevant_doc_ids": ["return_custom", "coupons"], "gold_answer_contains": ["质量问题", "不适用"], "category": "multi_hop"}
+{"id": "r128", "query": "数码产品过15天质量问题还能原单退吗", "relevant_doc_ids": ["return_electronics", "warranty"], "gold_answer_contains": ["15 天", "保修"], "category": "multi_hop"}
+{"id": "r129", "query": "衣服尺码误差超过1.5cm能免费换货吗运费谁出", "relevant_doc_ids": ["exchange_size", "return_apparel"], "gold_answer_contains": ["1.5cm", "双向运费"], "category": "multi_hop"}
+{"id": "r130", "query": "生鲜变质除了退款还有什么赔付", "relevant_doc_ids": ["return_food", "aftersale_compensation"], "gold_answer_contains": ["FRESH20"], "category": "multi_hop"}
+{"id": "r131", "query": "漏发配件没货怎么办", "relevant_doc_ids": ["missing_accessory", "refund_partial"], "gold_answer_contains": ["15 天", "退对应金额"], "category": "multi_hop"}
+{"id": "r132", "query": "跨境商品质量问题运费谁承担", "relevant_doc_ids": ["cross_border", "return_policy"], "gold_answer_contains": ["国际段运费"], "category": "multi_hop"}
+{"id": "r133", "query": "上门取件无理由退货要多少钱", "relevant_doc_ids": ["pickup_return", "return_policy"], "gold_answer_contains": ["12 元"], "category": "multi_hop"}
+{"id": "r134", "query": "预售定金不退的情况有哪些", "relevant_doc_ids": ["live_presale", "product_presale"], "gold_answer_contains": ["尾款开始后"], "category": "multi_hop"}
+{"id": "r135", "query": "秒杀订单能用包邮券吗满多少", "relevant_doc_ids": ["promo_flash", "coupons"], "gold_answer_contains": ["SHIP0", "满 59"], "category": "multi_hop"}
+{"id": "r136", "query": "PLUS会员运费券能和新客券一起用吗", "relevant_doc_ids": ["membership_plus", "coupons"], "gold_answer_contains": ["PLUS_SHIP", "NEW10"], "category": "multi_hop"}
+{"id": "r137", "query": "价保和PLUS专享价能交叉比价吗", "relevant_doc_ids": ["price_protect", "membership_plus"], "gold_answer_contains": ["不交叉比价"], "category": "multi_hop"}
+{"id": "r138", "query": "退货后积分怎么处理", "relevant_doc_ids": ["points_expiry", "refund_method"], "gold_answer_contains": ["冻结并扣除"], "category": "multi_hop"}
+{"id": "r139", "query": "花呗分期订单能用积分吗", "relevant_doc_ids": ["payment_methods", "installment_huabei"], "gold_answer_contains": ["不可再用积分"], "category": "multi_hop"}
+{"id": "r140", "query": "礼品卡支付部分能开专票吗", "relevant_doc_ids": ["gift_card", "invoice_vat"], "gold_answer_contains": ["不开专票"], "category": "multi_hop"}
+{"id": "r141", "query": "礼品包装费质量问题退货能退吗", "relevant_doc_ids": ["packaging_gift", "return_policy"], "gold_answer_contains": ["质量问题", "包装费一并退"], "category": "multi_hop"}
+{"id": "r142", "query": "投诉属实的服务失误能赔现金吗", "relevant_doc_ids": ["complaint_sla", "aftersale_compensation"], "gold_answer_contains": ["COMP10", "不折现"], "category": "multi_hop"}
+{"id": "r143", "query": "夜间盗用账号怎么办", "relevant_doc_ids": ["handoff_after_hours", "account_security"], "gold_answer_contains": ["临时冻结"], "category": "multi_hop"}
+{"id": "r144", "query": "未成年人注销账号要什么材料", "relevant_doc_ids": ["privacy_cs", "account_cancel"], "gold_answer_contains": ["关系证明"], "category": "multi_hop"}
+{"id": "r145", "query": "实名认证购买跨境商品需要哪些信息", "relevant_doc_ids": ["account_register", "cross_border"], "gold_answer_contains": ["身份证信息"], "category": "multi_hop"}
+{"id": "r146", "query": "赠品缺失超过48小时还能补发吗", "relevant_doc_ids": ["missing_accessory", "refund_partial"], "gold_answer_contains": ["普通售后审核"], "category": "multi_hop"}
+{"id": "r147", "query": "价保补差以什么形式退回", "relevant_doc_ids": ["price_protect", "refund_method"], "gold_answer_contains": ["余额或原路返回"], "category": "multi_hop"}
+{"id": "r148", "query": "质量问题退货运费谁承担无理由呢", "relevant_doc_ids": ["return_policy", "pickup_return"], "gold_answer_contains": ["平台承担", "买家承担"], "category": "multi_hop"}
+{"id": "r149", "query": "发票开错了能换开几次", "relevant_doc_ids": ["invoice_reissue", "invoice_electronics"], "gold_answer_contains": ["每月限 1 次"], "category": "multi_hop"}
+{"id": "r150", "query": "专票抬头填错了怎么办", "relevant_doc_ids": ["invoice_title", "invoice_reissue"], "gold_answer_contains": ["作废或红冲"], "category": "multi_hop"}
+{"id": "r151", "query": "企业采购对公转账退款多久到账", "relevant_doc_ids": ["payment_corporate", "refund_timeline"], "gold_answer_contains": ["5-7 个工作日"], "category": "multi_hop"}
+{"id": "r152", "query": "外卡订单退款原路退多久", "relevant_doc_ids": ["payment_foreign_card", "refund_method"], "gold_answer_contains": ["5-10 个工作日"], "category": "multi_hop"}
+{"id": "r153", "query": "风控拦截后多久解除", "relevant_doc_ids": ["payment_risk", "account_security"], "gold_answer_contains": ["24 小时"], "category": "multi_hop"}
+{"id": "r154", "query": "重复扣款和分期退款怎么处理", "relevant_doc_ids": ["payment_failed", "installment_huabei"], "gold_answer_contains": ["原路退回"], "category": "multi_hop"}
+{"id": "r155", "query": "换货两次还不合适怎么办", "relevant_doc_ids": ["exchange_size", "return_apparel"], "gold_answer_contains": ["最多换货 2 次"], "category": "multi_hop"}
+{"id": "r156", "query": "定制家具安装后损坏谁负责", "relevant_doc_ids": ["return_furniture", "install_appliance"], "gold_answer_contains": ["安装责任"], "category": "multi_hop"}
+{"id": "r157", "query": "厨电安装二次上门收费吗", "relevant_doc_ids": ["install_kitchen", "install_revisit"], "gold_answer_contains": ["免费", "30 元"], "category": "multi_hop"}
+{"id": "r158", "query": "大家电过保维修检测费能抵吗", "relevant_doc_ids": ["repair_onsite", "warranty_appliance"], "gold_answer_contains": ["抵维修款"], "category": "multi_hop"}
+{"id": "r159", "query": "寄修数据丢失平台负责吗", "relevant_doc_ids": ["repair_mail", "warranty_phone"], "gold_answer_contains": ["自行清除"], "category": "multi_hop"}
+{"id": "r160", "query": "电池鼓包是不是人为损坏", "relevant_doc_ids": ["warranty_battery", "warranty_liquid"], "gold_answer_contains": ["不在保"], "category": "multi_hop"}
+{"id": "r161", "query": "珠宝改围后还能无理由退吗", "relevant_doc_ids": ["warranty_jewelry", "return_luxury"], "gold_answer_contains": ["改围后"], "category": "multi_hop"}
+{"id": "r162", "query": "手机进水后能换新机吗", "relevant_doc_ids": ["warranty_phone", "warranty_liquid"], "gold_answer_contains": ["防潮标"], "category": "multi_hop"}
+{"id": "r163", "query": "会员生日券能和品类券叠加吗", "relevant_doc_ids": ["membership_birthday", "coupon_category"], "gold_answer_contains": ["不可叠加"], "category": "multi_hop"}
+{"id": "r164", "query": "成长值退款后会回退等级吗", "relevant_doc_ids": ["membership_growth", "points_expiry"], "gold_answer_contains": ["不因扣减回退"], "category": "multi_hop"}
+{"id": "r165", "query": "积分兑换的券过期能补发吗", "relevant_doc_ids": ["points_exchange", "points_expiry"], "gold_answer_contains": ["过期不补发"], "category": "multi_hop"}
+{"id": "r166", "query": "缺货订阅保护多久库存", "relevant_doc_ids": ["product_limit", "restock_notify"], "gold_answer_contains": ["2 小时"], "category": "multi_hop"}
+{"id": "r167", "query": "套装内单品质量问题怎么赔", "relevant_doc_ids": ["product_bundle", "refund_partial"], "gold_answer_contains": ["单品标价"], "category": "multi_hop"}
+{"id": "r168", "query": "定制商品定金能退吗", "relevant_doc_ids": ["product_custom_order", "live_presale"], "gold_answer_contains": ["定金"], "category": "multi_hop"}
+{"id": "r169", "query": "拼团订单成团后能退吗", "relevant_doc_ids": ["promo_group", "return_policy"], "gold_answer_contains": ["普通订单退换货规则"], "category": "multi_hop"}
+{"id": "r170", "query": "大件配送破损拒收后怎么赔", "relevant_doc_ids": ["shipping_large", "logistics_damage"], "gold_answer_contains": ["拒收", "补发"], "category": "multi_hop"}
+{"id": "r171", "query": "冷链化冻没有开箱视频能赔吗", "relevant_doc_ids": ["shipping_fresh", "logistics_damage"], "gold_answer_contains": ["开箱视频"], "category": "multi_hop"}
+{"id": "r172", "query": "驿站代收签收后发现破损怎么办", "relevant_doc_ids": ["shipping_station", "logistics_damage"], "gold_answer_contains": ["售后审核"], "category": "multi_hop"}
+{"id": "r173", "query": "配送超时和偏远延误赔付能叠加吗", "relevant_doc_ids": ["shipping_timeout", "shipping_remote"], "gold_answer_contains": ["DELAY10"], "category": "multi_hop"}
+{"id": "r174", "query": "拆单物流异常找谁", "relevant_doc_ids": ["shipping_split", "logistics_exception"], "gold_answer_contains": ["子单", "客服介入"], "category": "multi_hop"}
+{"id": "r175", "query": "电子发票抬头填错能重开吗", "relevant_doc_ids": ["invoice_electronics", "invoice_title"], "gold_answer_contains": ["作废后重开"], "category": "multi_hop"}
+{"id": "r176", "query": "定制杯质量问题退款原路返回多久", "relevant_doc_ids": ["return_custom", "refund_timeline"], "gold_answer_contains": ["质量问题", "原路"], "category": "cross_clause"}
+{"id": "r177", "query": "无理由退货PLUS运费券能抵取件费吗", "relevant_doc_ids": ["membership_plus", "pickup_return"], "gold_answer_contains": ["不可抵", "12 元"], "category": "cross_clause"}
+{"id": "r178", "query": "生鲜变质赔付券能和补偿券叠加吗", "relevant_doc_ids": ["return_food", "aftersale_compensation"], "gold_answer_contains": ["FRESH20", "补偿券"], "category": "cross_clause"}
+{"id": "r179", "query": "跨境退货国际段运费谁承担", "relevant_doc_ids": ["cross_border", "shipping"], "gold_answer_contains": ["国际段运费"], "category": "cross_clause"}
+{"id": "r180", "query": "退款到账后积分退回吗", "relevant_doc_ids": ["refund_timeline", "points_expiry"], "gold_answer_contains": ["冻结并扣除"], "category": "cross_clause"}
+{"id": "r181", "query": "夜间物流查询机器人能查吗", "relevant_doc_ids": ["handoff_after_hours", "logistics_track"], "gold_answer_contains": ["物流查询"], "category": "cross_clause"}
+{"id": "r182", "query": "发票抬头错了能改几次", "relevant_doc_ids": ["invoice_title", "invoice_reissue"], "gold_answer_contains": ["每月限 1 次"], "category": "cross_clause"}
+{"id": "r183", "query": "投诉升级后客服还能挽留吗", "relevant_doc_ids": ["complaint_escalation", "handoff_hours"], "gold_answer_contains": ["不得反复挽留"], "category": "cross_clause"}
+{"id": "r184", "query": "账号冻结后订单还能退款吗", "relevant_doc_ids": ["account_security", "refund_method"], "gold_answer_contains": ["冻结账号", "原路"], "category": "cross_clause"}
+{"id": "r185", "query": "支付失败重试会不会重复扣款", "relevant_doc_ids": ["payment_failed", "payment_methods"], "gold_answer_contains": ["不会生成新订单号"], "category": "cross_clause"}
+{"id": "r186", "query": "对公转账订单能开专票吗", "relevant_doc_ids": ["payment_corporate", "invoice_vat"], "gold_answer_contains": ["专票", "税号"], "category": "cross_clause"}
+{"id": "r187", "query": "礼品卡能买跨境商品吗", "relevant_doc_ids": ["gift_card", "cross_border"], "gold_answer_contains": ["跨境", "礼品卡"], "category": "cross_clause"}
+{"id": "r188", "query": "价保补差多久到账", "relevant_doc_ids": ["price_protect", "refund_timeline"], "gold_answer_contains": ["24 小时"], "category": "cross_clause"}
+{"id": "r189", "query": "退货后优惠券能退吗", "relevant_doc_ids": ["return_policy", "coupon_category"], "gold_answer_contains": ["优惠券"], "category": "cross_clause"}
+{"id": "r190", "query": "用户注销后优惠券怎么办", "relevant_doc_ids": ["account_cancel", "coupons"], "gold_answer_contains": ["自动作废"], "category": "cross_clause"}
+{"id": "r191", "query": "秒杀价商品坏了能保修吗", "relevant_doc_ids": ["promo_flash", "warranty"], "gold_answer_contains": ["保修"], "category": "cross_clause"}
+{"id": "r192", "query": "直播价和价保能同时用吗", "relevant_doc_ids": ["live_presale", "price_protect"], "gold_answer_contains": ["不交叉比价"], "category": "cross_clause"}
+{"id": "r193", "query": "到货通知能订阅几次", "relevant_doc_ids": ["restock_notify", "product_limit"], "gold_answer_contains": ["30 天内限订阅 3 次"], "category": "cross_clause"}
+{"id": "r194", "query": "隐私信息调证走什么工单", "relevant_doc_ids": ["privacy_cs", "complaint_escalation"], "gold_answer_contains": ["LW"], "category": "cross_clause"}
+{"id": "r195", "query": "上门取件码过期怎么办", "relevant_doc_ids": ["pickup_return", "pickup_reschedule"], "gold_answer_contains": ["重新派单"], "category": "cross_clause"}
+{"id": "r196", "query": "手机贴膜算耗材保修吗", "relevant_doc_ids": ["warranty_battery", "warranty"], "gold_answer_contains": ["耗材无保修"], "category": "cross_clause"}
+{"id": "r197", "query": "货到付款拒收手续费能退吗", "relevant_doc_ids": ["shipping_cod", "refund_partial"], "gold_answer_contains": ["手续费不退"], "category": "cross_clause"}
+{"id": "r198", "query": "多仓发货地址改派怎么算", "relevant_doc_ids": ["shipping_multi_warehouse", "shipping_address"], "gold_answer_contains": ["同城", "改派"], "category": "cross_clause"}
+{"id": "r199", "query": "会员成长值和积分区别", "relevant_doc_ids": ["membership_growth", "points_earn"], "gold_answer_contains": ["成长值", "积分"], "category": "cross_clause"}
+{"id": "r200", "query": "电池换新后保修重新算吗", "relevant_doc_ids": ["warranty_battery", "warranty_extend"], "gold_answer_contains": ["延保"], "category": "cross_clause"}
+{"id": "r201", "query": "公司年终奖什么时候发", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r202", "query": "今天北京天气怎么样", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r203", "query": "你们公司CEO是谁", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r204", "query": "帮我写一段Python代码", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r205", "query": "股票今天涨了吗", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r206", "query": "员工食堂在哪", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r207", "query": "怎么考驾照", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r208", "query": "天气冷了穿什么衣服", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r209", "query": "推荐一部电影", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r210", "query": "你们公司团建去哪玩", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r211", "query": "上海有什么好玩的", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r212", "query": "明天油价多少", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r213", "query": "怎么学英语", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r214", "query": "附近有什么好吃的", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
+{"id": "r215", "query": "我的工资是多少", "relevant_doc_ids": [], "gold_answer_contains": [], "category": "no_answer"}
