@@ -277,4 +277,8 @@ def build_report_html(replay: dict, answer: str = "") -> str:
     payload = json.dumps(replay, ensure_ascii=False).replace("</", "<\\/")
     vectors = json.dumps(load_vector_points(), ensure_ascii=False).replace("</", "<\\/")
     answer_json = json.dumps(answer or "", ensure_ascii=False).replace("</", "<\\/")
-    return _REPORT_TEMPLATE.replace("__REPLAY__", payload).replace("__VECTORS__", vectors).replace("__ANSWER__", answer_json)
+    return (
+        _REPORT_TEMPLATE.replace("__REPLAY__", payload)
+        .replace("__VECTORS__", vectors)
+        .replace("__ANSWER__", answer_json)
+    )

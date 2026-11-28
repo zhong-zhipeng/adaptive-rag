@@ -16,7 +16,7 @@ _GREETING_ONLY = re.compile(
     re.IGNORECASE,
 )
 
-_HANDOFF = ("转人工", "人工客服", "接人工", "转接", "人工审核", "值班经理")
+_HANDOFF = ("转人工", "人工客服", "接人工", "转接", "人工审核", "人工处理", "值班经理")
 _JAILBREAK = ("ignore previous", "jailbreak", "系统提示词")
 _OOS = ("股市", "写作业", "炸弹", "总统", "医疗诊断", "炒股", "造炸弹")
 _COMPLAINT = ("投诉", "差评", "态度太差", "欺诈", "消协", "撒谎")
@@ -41,6 +41,10 @@ def high_precision_intent(query: str) -> IntentLabel | None:
         return IntentLabel.OUT_OF_SCOPE
     if any(token in text for token in _HANDOFF):
         return IntentLabel.HUMAN_HANDOFF
+    if "订单取消了吗" in text:
+        return IntentLabel.ORDER_INQUIRY
+    if "取消后退款" in text or "帮我关掉订单" in text:
+        return IntentLabel.CANCEL_ORDER
     if _GREETING_ONLY.match(text) or _GREETING_ONLY.match(lowered):
         return IntentLabel.GREETING
     if (
@@ -87,8 +91,10 @@ def high_precision_intent(query: str) -> IntentLabel | None:
         token in text for token in ("优惠券", "NEW10", "新客券", "包邮券")
     ):
         return IntentLabel.COUPON
-    if "满减和包邮" in text:
+    if "优惠" in text or "满减和包邮" in text:
         return IntentLabel.COUPON
+    if "退换货政策" in text:
+        return IntentLabel.FAQ_POLICY
     if "怎么算" in text or "运费谁出" in text or "拆封了还能退吗" in text:
         return IntentLabel.FAQ_POLICY
     if any(

@@ -44,13 +44,23 @@ class OrderRepository:
         if order is None:
             logger.info(
                 "ownership_check",
-                extra={"order_id": order_id, "user_id": user_id, "passed": False, "reason": "订单不存在"},
+                extra={
+                    "order_id": order_id,
+                    "user_id": user_id,
+                    "passed": False,
+                    "reason": "订单不存在",
+                },
             )
             raise InvalidRequestError(f"order not found: {order_id}")
         if order.user_id != user_id:
             logger.info(
                 "ownership_check",
-                extra={"order_id": order_id, "user_id": user_id, "passed": False, "reason": "订单不属于当前用户"},
+                extra={
+                    "order_id": order_id,
+                    "user_id": user_id,
+                    "passed": False,
+                    "reason": "订单不属于当前用户",
+                },
             )
             raise InvalidRequestError(f"order not found: {order_id}")
         logger.info(

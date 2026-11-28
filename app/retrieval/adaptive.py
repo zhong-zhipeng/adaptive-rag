@@ -166,8 +166,7 @@ class AdaptiveRouter:
                     fallback.rationale == "general_policy_without_order"
                     and parsed.strategy == RetrievalStrategy.AGENT
                 ) or (
-                    bool(_ORDER_ID.search(query))
-                    and fallback.strategy == RetrievalStrategy.AGENT
+                    bool(_ORDER_ID.search(query)) and fallback.strategy == RetrievalStrategy.AGENT
                 )
                 if not overridden:
                     result = parsed

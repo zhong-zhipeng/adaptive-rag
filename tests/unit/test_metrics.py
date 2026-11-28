@@ -20,8 +20,8 @@ from eval.metrics import (
 from eval.runner import (
     _doc_stem,
     _keyword_hit,
-    _summary_bullets,
     _summarize_scores,
+    _summary_bullets,
     _unique_stems,
     load_jsonl,
 )

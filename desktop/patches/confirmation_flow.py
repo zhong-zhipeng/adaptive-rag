@@ -5,8 +5,9 @@ confirm button's action id. This patch maps plain text confirmation to the
 latest pending action for the same session/user.
 Idempotent: safe to run on every rebuild.
 """
-from pathlib import Path
+
 import sys
+from pathlib import Path
 
 root = Path(sys.argv[1])
 
@@ -30,7 +31,7 @@ def edit(rel, old, new, label):
 edit(
     "app/services/chat_service.py",
     "logger = logging.getLogger(__name__)\n",
-    "logger = logging.getLogger(__name__)\n\n_CONFIRM_TEXTS = {\"确认\", \"确认执行\", \"继续\", \"y\", \"yes\", \"是\", \"好的\"}\n",
+    'logger = logging.getLogger(__name__)\n\n_CONFIRM_TEXTS = {"确认", "确认执行", "继续", "y", "yes", "是", "好的"}\n',
     "confirm texts",
 )
 

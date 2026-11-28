@@ -89,7 +89,9 @@ class DeepSeekProvider:
             "messages": messages,
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "thinking": {"type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"},
+            "thinking": {
+                "type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"
+            },
         }
         if response_format is not None:
             payload["response_format"] = response_format
@@ -216,7 +218,9 @@ class DeepSeekProvider:
             "messages": messages,
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "thinking": {"type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"},
+            "thinking": {
+                "type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"
+            },
             "stream": True,
         }
         if response_format is not None:

@@ -2,8 +2,9 @@
 
 Keeps the upstream source project untouched. Safe to run repeatedly.
 """
-from pathlib import Path
+
 import sys
+from pathlib import Path
 
 root = Path(sys.argv[1])
 settings = root / "app/config/settings.py"
@@ -21,7 +22,9 @@ if "deepseek_thinking_enabled" not in s:
     )
     settings.write_text(s, encoding="utf-8")
 
-marker = '"thinking": {"type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"},'
+marker = (
+    '"thinking": {"type": "enabled" if self._settings.deepseek_thinking_enabled else "disabled"},'
+)
 p = provider.read_text(encoding="utf-8")
 if marker not in p:
     needle = '            "max_tokens": max_tokens,\n'

@@ -256,7 +256,6 @@ class ChatService:
                 return None
             chosen = max(candidates, key=lambda value: value.expires_at)
             request.confirm_action_id = chosen.action.action_id
-        self._pending_actions.pop(chosen.action.action_id, None)
         logger.info(
             "confirmation_resolved",
             extra={

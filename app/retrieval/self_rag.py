@@ -20,9 +20,9 @@ from app.providers.json_parser import parse_model
 from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.query_rewrite import QueryRewriter
 from app.retrieval.reranker import DocumentReranker
+from app.schemas.retrieval import RetrievedChunk
 
 logger = logging.getLogger(__name__)
-from app.schemas.retrieval import RetrievedChunk
 
 
 class GradeResult(BaseModel):
@@ -99,7 +99,9 @@ class SelfRAGLoop:
             )
             result = parse_model(response.content, GradeResult)
         except (LLMProviderError, LLMOutputError):
-            result = GradeResult(relevant=bool(chunks), sufficient=bool(chunks), rationale="fallback")
+            result = GradeResult(
+                relevant=bool(chunks), sufficient=bool(chunks), rationale="fallback"
+            )
         logger.info(
             "grade_result",
             extra={

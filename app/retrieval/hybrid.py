@@ -60,6 +60,7 @@ class HybridRetriever:
             )
         fused = reciprocal_rank_fusion([lexical, dense], k=self._rrf_k)
         elapsed_ms = (time.perf_counter() - started) * 1000
+
         def _items(chunks: list[RetrievedChunk]) -> list[dict]:
             return [
                 {

@@ -6,9 +6,10 @@ and could not emit it in the plan. This patch restores a dedicated refund
 skill and updates the intent mapping.
 Idempotent: safe to run on every rebuild.
 """
-from pathlib import Path
+
 import json
 import sys
+from pathlib import Path
 
 root = Path(sys.argv[1])
 loader = root / "app/skills/loader.py"

@@ -38,9 +38,7 @@ class Planner:
         # 记录 skill 是怎么命中的：触发词优先，其次意图映射；没有则走通用工具集
         hit_trigger = ""
         if skill:
-            hit_trigger = next(
-                (str(t) for t in skill.get("triggers", []) if str(t) in query), ""
-            )
+            hit_trigger = next((str(t) for t in skill.get("triggers", []) if str(t) in query), "")
         logger.info(
             "skill_matched",
             extra={
