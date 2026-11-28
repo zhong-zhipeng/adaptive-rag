@@ -224,7 +224,7 @@ def _mean(values: list[float]) -> float:
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Include errors, refusals and unjudged cases; never silently discard failed runs."""
-    summaries = {}
+    summaries: dict[str, dict[str, Any]] = {}
     for arm in ARMS:
         selected = [row for row in rows if row["arm"] == arm]
         n = len(selected)

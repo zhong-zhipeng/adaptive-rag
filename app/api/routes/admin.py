@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
@@ -828,7 +829,9 @@ async def trace_replay(trace_id: str) -> dict:
         if event.get("message") == "llm_call_finished"
     }
     result_details = {key: value["detail"] for key, value in results.items()}
-    result_payloads = {key: value.get("payload") for key, value in results.items()}
+    result_payloads: dict[tuple[str, str], Any] = {
+        key: value.get("payload") for key, value in results.items()
+    }
 
     steps: list[dict] = []
     legacy_llm_steps: list[dict] = []
