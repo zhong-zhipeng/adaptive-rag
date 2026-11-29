@@ -1,4 +1,5 @@
-import { ExternalLink, MessageSquare, Moon, MoreHorizontal, PanelLeftClose, Plus, Search, Sun, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Check, ExternalLink, Moon, PanelLeftClose, Plus, Search, Sun, Trash2, X } from "lucide-react";
 import type { Conversation } from "../types";
 import { Logo } from "./Logo";
 
@@ -28,6 +29,7 @@ interface SidebarProps {
 }
 
 export function Sidebar(props: SidebarProps) {
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const groups = new Map<string, Conversation[]>();
   for (const item of [...props.conversations].sort((a, b) => b.updatedAt - a.updatedAt)) {
     const key = dateGroup(item.updatedAt);
@@ -38,34 +40,39 @@ export function Sidebar(props: SidebarProps) {
     {props.open && <button className="sidebar-scrim" aria-label="关闭侧栏" onClick={props.onClose} />}
     <aside className={`sidebar ${props.open ? "sidebar-open" : ""}`} aria-label="对话侧栏">
       <div className="sidebar-top">
-        <button className="icon-button sidebar-toggle" aria-label="收起侧栏" title="收起侧栏" onClick={props.onClose}><PanelLeftClose size={19} /></button>
-        <button className="icon-button" aria-label="新对话" title="新对话" onClick={props.onNew}><Plus size={20} /></button>
+        <div className="sidebar-brand"><Logo small /><span>Adaptive RAG</span></div>
+        <button className="icon-button sidebar-toggle" aria-label="收起侧栏" title="收起侧栏" onClick={props.onClose}><PanelLeftClose size={17} strokeWidth={1.6} /></button>
       </div>
       <div className="sidebar-actions">
-        <button className="sidebar-action" onClick={props.onNew}><Logo small /><span>新对话</span></button>
-        <button className="sidebar-action" onClick={props.onSearch}><Search size={19} /><span>搜索对话</span><kbd>⌘ K</kbd></button>
+        <button className="sidebar-action primary-action" onClick={props.onNew}><Plus size={16} strokeWidth={1.8} /><span>新建对话</span></button>
+        <button className="sidebar-action" onClick={props.onSearch}><Search size={15} strokeWidth={1.6} /><span>搜索对话</span><kbd>⌘K</kbd></button>
       </div>
       <nav className="conversation-list" aria-label="本地对话列表">
         {[...groups].map(([group, conversations]) => <div className="conversation-group" key={group}>
           <h2>{group}</h2>
-          {conversations.map((item) => <div className={`conversation-row ${props.activeId === item.id ? "selected" : ""}`} key={item.id}>
-            <button className="conversation-select" onClick={() => props.onSelect(item.id)} title={item.title}>
-              <MessageSquare size={16} className="conversation-icon" /><span>{item.title}</span>
-            </button>
-            <button className="conversation-delete" title="删除对话" aria-label={`删除对话 ${item.title}`} onClick={() => props.onRemove(item.id)}><Trash2 size={15} /></button>
-          </div>)}
+          {conversations.map((item) => {
+            const confirming = confirmId === item.id;
+            return <div className={`conversation-row ${props.activeId === item.id ? "selected" : ""} ${confirming ? "confirming" : ""}`} key={item.id}>
+              <button className="conversation-select" onClick={() => { setConfirmId(null); props.onSelect(item.id); }} title={item.title}>
+                <span>{item.title}</span>
+              </button>
+              {confirming ? <div className="conversation-confirm">
+                <button className="confirm-del" title="确认删除" aria-label="确认删除" onClick={() => { setConfirmId(null); props.onRemove(item.id); }}><Check size={14} /></button>
+                <button className="cancel-del" title="取消删除" aria-label="取消删除" onClick={() => setConfirmId(null)}><X size={14} /></button>
+              </div> : <button className="conversation-delete" title="删除对话" aria-label={`删除对话 ${item.title}`} onClick={() => setConfirmId(item.id)}><Trash2 size={14} strokeWidth={1.6} /></button>}
+            </div>;
+          })}
         </div>)}
       </nav>
       <div className="sidebar-footer">
         <button className="sidebar-footer-button" onClick={props.onTheme}>
-          {props.theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+          {props.theme === "light" ? <Moon size={16} strokeWidth={1.6} /> : <Sun size={16} strokeWidth={1.6} />}
           <span>{props.theme === "light" ? "深色模式" : "浅色模式"}</span>
         </button>
-        <button className="sidebar-footer-button" onClick={props.onOpenPanel} title="在系统浏览器打开演示面板">
-          <ExternalLink size={18} />
-          <span>演示面板</span>
+        <button className="sidebar-footer-button" onClick={props.onOpenPanel} title="在新标签页打开管理面板">
+          <ExternalLink size={16} strokeWidth={1.6} />
+          <span>管理面板</span>
         </button>
-        <div className="profile-row"><span className="profile-avatar">A</span><span><strong>Adaptive RAG</strong><small>本地演示工作台</small></span><MoreHorizontal size={18} /></div>
       </div>
     </aside>
   </>;

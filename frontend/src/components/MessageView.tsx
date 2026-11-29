@@ -17,9 +17,13 @@ function CitationList({ citations, onOpen }: { citations: Citation[]; onOpen: (d
 }
 
 function ActionCard({ action, onConfirm, onCancel, disabled }: { action: ActionProposal; onConfirm: () => void; onCancel: () => void; disabled: boolean }) {
+  const entries = Object.entries(action.arguments ?? {});
   return <div className="action-card">
-    <div className="action-icon"><ShieldCheck size={19} /></div>
-    <div className="action-content"><strong>需要你的确认</strong><p>{action.summary}</p>
+    <div className="action-icon"><ShieldCheck size={18} strokeWidth={1.7} /></div>
+    <div className="action-content">
+      <div className="action-head"><strong>需要确认操作</strong><span className="action-badge">{action.tool_name}</span></div>
+      <p>{action.summary}</p>
+      {entries.length > 0 && <dl className="action-args">{entries.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{typeof v === "string" ? v : JSON.stringify(v)}</dd></div>)}</dl>}
       <div className="action-buttons"><button className="confirm-button" disabled={disabled} onClick={onConfirm}>确认执行</button><button className="cancel-button" disabled={disabled} onClick={onCancel}>取消</button></div>
     </div>
   </div>;

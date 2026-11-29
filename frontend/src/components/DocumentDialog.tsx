@@ -21,10 +21,14 @@ export function DocumentDialog({ documentId, section, onClose }: DocumentDialogP
     setError("");
     getDocumentText(documentId, controller.signal)
       .then((data) => {
+        if (controller.signal.aborted) return;
         if (data.error) setError("文档不存在");
         else setContent(data.content);
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "文档加载失败"));
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : "文档加载失败");
+      });
     return () => controller.abort();
   }, [documentId]);
 

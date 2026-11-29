@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, Menu, PanelLeftOpen } from "lucide-react";
+import { ArrowRight, Headphones, Moon, Package, PanelLeftOpen, Receipt, RotateCcw, Sun } from "lucide-react";
 import { checkHealth } from "./lib/api";
 import { useChat } from "./hooks/useChat";
 import { Composer } from "./components/Composer";
@@ -14,10 +14,10 @@ import type { ActionProposal } from "./types";
 type RightPanel = { type: "doc"; documentId: string; section: string | null } | { type: "trace"; traceId: string; query: string } | null;
 
 const SUGGESTIONS = [
-  { icon: "↗", title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
-  { icon: "◎", title: "物流进度", prompt: "帮我查一下 ORD10001 的物流进度" },
-  { icon: "◇", title: "支付与发票", prompt: "电子发票一般多久可以开具？" },
-  { icon: "✳", title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
+  { Icon: RotateCcw, title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
+  { Icon: Package, title: "物流进度", prompt: "帮我查一下 ORD10001 的物流进度" },
+  { Icon: Receipt, title: "支付与发票", prompt: "电子发票一般多久可以开具？" },
+  { Icon: Headphones, title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
 ];
 
 function App() {
@@ -37,7 +37,9 @@ function App() {
   }, [theme]);
   useEffect(() => {
     const controller = new AbortController();
-    void checkHealth(controller.signal).then(setHealthy);
+    void checkHealth(controller.signal).then((ok) => {
+      if (!controller.signal.aborted) setHealthy(ok);
+    });
     return () => controller.abort();
   }, []);
   useEffect(() => {
@@ -66,17 +68,30 @@ function App() {
     });
   }
 
-  return <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
-    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={() => setTheme(theme === "light" ? "dark" : "light")} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} theme={theme} />
+  function handleContextMenu(event: React.MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, pre, code, .markdown, .user-bubble")) return;
+    event.preventDefault();
+  }
+
+  const toggleTheme = () => setTheme((prev) => prev === "light" ? "dark" : "light");
+
+  return <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} onContextMenu={handleContextMenu}>
+    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} theme={theme} />
     <main className="main-panel">
       <header className="topbar">
-        <button className="icon-button open-sidebar" aria-label="打开侧栏" title="打开侧栏" onClick={() => { setSidebarCollapsed(false); setSidebarOpen(true); }}>{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <Menu size={20} />}</button>
+        <button className="icon-button open-sidebar" aria-label="打开侧栏" title="打开侧栏" onClick={() => { setSidebarCollapsed(false); setSidebarOpen(true); }}><PanelLeftOpen size={18} strokeWidth={1.6} /></button>
         <span className="model-title">Adaptive RAG</span>
-        <div className="topbar-right"><span className={`connection-pill ${healthy === false ? "offline" : ""}`}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span></div>
+        <div className="topbar-right">
+          <button className="icon-button theme-toggle" aria-label={theme === "light" ? "切换深色模式" : "切换浅色模式"} title={theme === "light" ? "深色模式" : "浅色模式"} onClick={toggleTheme}>
+            {theme === "light" ? <Moon size={16} strokeWidth={1.6} /> : <Sun size={16} strokeWidth={1.6} />}
+          </button>
+          <span className={`connection-pill ${healthy === false ? "offline" : ""}`}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span>
+        </div>
       </header>
       {healthy === false && <div className="service-banner" role="status"><strong>暂时无法连接服务</strong><span>请确认后端已启动后重试。</span></div>}
       {chat.active ? <div className="chat-content"><MessageView conversation={chat.active} busy={chat.busy} onConfirm={confirm} onCancel={(messageId) => chat.dismissAction(chat.active!.id, messageId)} onOpenDocument={(documentId, section) => setPanel({ type: "doc", documentId, section })} onOpenTrace={(traceId, query) => setPanel({ type: "trace", traceId, query })} onOpenReport={(traceId, answer) => { try { sessionStorage.setItem(`report_answer_${traceId}`, answer); } catch { /* 存储不可用时报告页回退到空 */ } window.open(`/api/v1/admin/report/${encodeURIComponent(traceId)}`, "_blank", "noopener,noreferrer"); }} /></div>
-        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>让知识、订单与售后服务在一次对话中自然协作。</p><div className="suggestions">{SUGGESTIONS.map((item) => <button key={item.title} onClick={() => suggest(item.prompt)}><span className="suggestion-icon">{item.icon}</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowDown size={15} /></button>)}</div></div></div>}
+        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>结合政策知识、订单查询与售后服务，在一次对话中完成回答。</p><div className="suggestions">{SUGGESTIONS.map(({ Icon, title, prompt }) => <button key={title} onClick={() => suggest(prompt)}><span className="suggestion-icon"><Icon size={16} strokeWidth={1.6} /></span><span><strong>{title}</strong><small>{prompt}</small></span><ArrowRight size={14} strokeWidth={1.6} /></button>)}</div></div></div>}
       <Composer busy={chat.busy} onSend={(message) => void chat.send(message)} onStop={chat.stop} draft={draft} onDraft={setDraft} inputRef={inputRef} />
     </main>
     {searchOpen && <SearchDialog conversations={chat.conversations} onClose={() => setSearchOpen(false)} onSelect={selectChat} />}

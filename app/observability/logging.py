@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from contextvars import ContextVar
+from pathlib import Path
 
 try:
     from pythonjsonlogger.jsonlogger import JsonFormatter
@@ -17,6 +18,10 @@ trace_id_var: ContextVar[str] = ContextVar("trace_id", default="-")
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 
+def default_log_path() -> Path:
+    return Path.cwd() / "data" / "local" / "app.log"
+
+
 class ContextFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.trace_id = trace_id_var.get()
@@ -27,13 +32,25 @@ class ContextFilter(logging.Filter):
 
 
 def configure_logging(settings: Settings) -> None:
-    handler = logging.StreamHandler()
     formatter = JsonFormatter(
         "%(asctime)s %(levelname)s %(name)s %(message)s %(trace_id)s %(request_id)s"
     )
-    handler.setFormatter(formatter)
-    handler.addFilter(ContextFilter())
+    context_filter = ContextFilter()
+
     root = logging.getLogger()
     root.handlers.clear()
-    root.addHandler(handler)
+
+    stream_handler = logging.StreamHandler()
+    stream_handler.setFormatter(formatter)
+    stream_handler.addFilter(context_filter)
+    root.addHandler(stream_handler)
+
+    if settings.app_env != "testing":
+        log_path = default_log_path()
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        file_handler = logging.FileHandler(log_path, encoding="utf-8")
+        file_handler.setFormatter(formatter)
+        file_handler.addFilter(context_filter)
+        root.addHandler(file_handler)
+
     root.setLevel(settings.log_level.upper())

@@ -111,7 +111,7 @@ async def knowledge_document_text(
 
 
 def _log_path() -> Path:
-    return Path.cwd() / "logs" / "electron-server.log"
+    return Path.cwd() / "data" / "local" / "app.log"
 
 
 STEP_LABELS = {
@@ -890,55 +890,98 @@ async def trace_replay(trace_id: str) -> dict:
 
 
 PANEL_HTML = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>Adaptive-RAG 演示面板</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理面板 · Adaptive RAG</title>
 <style>
-body{font-family:-apple-system,sans-serif;background:#0f1115;color:#e8e8e8;margin:0;padding:24px}
-h1{font-size:20px} .cards{display:flex;gap:16px;margin:16px 0}
-.card{background:#1b1f27;border-radius:10px;padding:16px 24px;min-width:140px}
-.card b{font-size:28px;display:block;color:#5aa9ff} table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{border-bottom:1px solid #2a2f3a;padding:6px 8px;text-align:left}
-tbody tr{cursor:pointer}tbody tr:hover{background:#252b36}
-input,button{font-size:14px;padding:6px 10px;background:#1b1f27;color:#e8e8e8;border:1px solid #3a4150;border-radius:6px}
-pre{background:#1b1f27;padding:12px;border-radius:8px;max-height:420px;overflow:auto;font-size:12px}
-.trace-query{background:#1b1f27;border:1px solid #2a2f3a;border-left:3px solid #5aa9ff;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.trace-query b{color:#5aa9ff}
-.trace-summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
-.trace-summary span{padding:5px 10px;border-radius:999px;background:#1b1f27;border:1px solid #2a2f3a;font-size:11px;color:#c8d3e0}
-.trace-summary b{color:#5aa9ff;font-weight:650}
-.trace-steps{display:grid;gap:7px;margin-top:8px}
-.trace-step{display:grid;grid-template-columns:96px 116px 1fr 74px;gap:10px;align-items:center;padding:8px 10px;border:1px solid #2a2f3a;border-radius:8px;background:#1b1f27;font-size:12px}
-.trace-step .trace-time{color:#8fa0b5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
-.trace-step .trace-stage{font-weight:650}
-.trace-step .trace-detail{color:#c8d3e0;overflow-wrap:anywhere}
-.trace-step .trace-duration{text-align:right;color:#5aa9ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
-.trace-step.kind-done{border-color:#2f6d5a;background:#17302b}.trace-step.kind-done .trace-stage{color:#5dd4a8}
-.trace-step.kind-retrieval .trace-stage{color:#7cc0ff}.trace-step.kind-rerank .trace-stage{color:#e0a8ff}
-.trace-step.kind-plan .trace-stage{color:#ffd479}.trace-step.kind-tool .trace-stage{color:#7be0a8}
-.trace-step.kind-confirm{border-color:#7a5a2f;background:#2b2317}.trace-step.kind-confirm .trace-stage{color:#ffc46b}
-.trace-step.kind-query .trace-stage{color:#5aa9ff}
+:root{--bg:#f7f7f8;--surface:#ffffff;--subtle:#f4f4f5;--border:rgba(24,24,27,.1);--soft:rgba(24,24,27,.06);--text:#18181b;--muted:#6b7280;--accent:#0f766e;--accent-soft:#f0fdfa;--primary:#18181b;--primary-text:#ffffff;--shadow:0 1px 3px rgba(0,0,0,.04)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141416;--surface:#1c1c1f;--subtle:#26262a;--border:rgba(255,255,255,.1);--soft:rgba(255,255,255,.06);--text:#f4f4f5;--muted:#9ca3af;--accent:#5eead4;--accent-soft:rgba(45,212,191,.12);--primary:#f4f4f5;--primary-text:#18181b;--shadow:0 1px 3px rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--soft);position:sticky;top:0;z-index:10}
+.topbar-in{max-width:1040px;height:100%;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:10px}
+.brand-dot{width:24px;height:24px;border-radius:7px;background:var(--primary);color:var(--primary-text);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.topbar b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.topbar .sep{color:var(--muted);opacity:.5}
+.topbar .sub{color:var(--muted);font-size:13px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--subtle)}
+.btn-primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn-primary:hover{opacity:.88;background:var(--primary)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;box-shadow:var(--shadow)}
+.card span{display:block;font-size:12px;color:var(--muted)}
+.card b{display:block;margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--soft);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:14px;font-weight:600}
+.panel-head .hint{color:var(--muted);font-size:12px}
+.search-input{margin-left:auto;height:32px;width:min(260px,100%);padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;outline:none}
+.search-input:focus{border-color:var(--accent)}
+.tbl-wrap{max-height:400px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 18px;text-align:left;border-bottom:1px solid var(--soft)}
+th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;z-index:1;border-bottom:1px solid var(--border)}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:var(--subtle)}
+tbody tr:last-child td{border-bottom:0}
+.cat-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--subtle);color:var(--muted);font-size:11px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.doc-pre{margin:0;padding:22px;white-space:pre-wrap;word-break:break-word;font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.wrap{padding:18px 14px 48px}}
 </style></head><body>
-<div id="panelView">
-<h1>Adaptive-RAG 演示面板</h1>
-<div class="cards"><div class="card">文档<b id="docs">-</b></div><div class="card">Chunk<b id="chunks">-</b></div>
-<div class="card">类目<b id="cats">-</b></div></div>
-<h3>知识库文档</h3><table id="tbl"><thead><tr><th>文档</th><th>类目</th><th>Chunk</th></tr></thead><tbody></tbody></table>
-<h3>Trace 回放</h3><p>复制回答下方的 <code>trace</code> 标签，粘到这里：<input id="tid" size="42" placeholder="tr_xxx"> <button onclick="loadTrace()">回放</button></p>
-<div id="trace">输入 trace_id 后点击回放</div>
-</div>
-<div id="docView" hidden><p><button onclick="history.back()">← 返回面板</button></p><h1 id="docTitle"></h1><pre id="docBody"></pre></div>
+<header class="topbar"><div class="topbar-in">
+  <span class="brand-dot">A</span><b>Adaptive RAG</b><span class="sep">/</span><span class="sub">管理面板</span>
+  <div class="topbar-right">
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">深色</button>
+    <a class="btn" href="/" style="text-decoration:none">返回工作台</a>
+  </div>
+</div></header>
+<main class="wrap" id="panelView">
+  <section class="cards">
+    <div class="card"><span>知识文档</span><b id="docs">—</b></div>
+    <div class="card"><span>切块总数</span><b id="chunks">—</b></div>
+    <div class="card"><span>业务类目</span><b id="cats">—</b></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>知识库文档</h2><span class="hint">点击任意行查看原文</span><input class="search-input" id="docFilter" placeholder="筛选文档名或类目…"></div>
+    <div class="tbl-wrap"><table id="tbl"><thead><tr><th>文档 ID</th><th>类目</th><th>切块数</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<main class="wrap" id="docView" hidden>
+  <section class="panel">
+    <div class="panel-head"><button class="btn" onclick="history.back()">← 返回面板</button><h2 id="docTitle" class="mono"></h2></div>
+    <pre class="doc-pre" id="docBody"></pre>
+  </section>
+</main>
 <script>
 const base='/api/v1/admin';
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('adaptive-rag-theme',t);}catch(e){}document.getElementById('themeBtn').textContent=t==='dark'?'浅色':'深色';}
+function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+applyTheme((()=>{try{return localStorage.getItem('adaptive-rag-theme')==='dark'?'dark':'light';}catch(e){return 'light';}})());
+let allDocs=[];
+function renderDocs(q){
+  const kw=(q||'').trim().toLowerCase();
+  const rows=allDocs.filter(x=>!kw||x.document_id.toLowerCase().includes(kw)||String(x.category||'').toLowerCase().includes(kw));
+  document.querySelector('#tbl tbody').innerHTML=rows.length?rows.map(x=>
+    `<tr onclick="viewDoc('${esc(x.document_id)}')"><td class="mono">${esc(x.document_id)}</td><td><span class="cat-pill">${esc(x.category)}</span></td><td class="mono">${esc(x.chunks)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty" style="padding:18px">没有匹配的文档</td></tr>';
+}
+document.getElementById('docFilter').addEventListener('input',e=>renderDocs(e.target.value));
 fetch(base+'/knowledge').then(r=>r.json()).then(d=>{
   document.getElementById('docs').textContent=d.documents;
   document.getElementById('chunks').textContent=d.chunks;
-  document.getElementById('cats').textContent=Object.keys(d.categories).length;
-  document.querySelector('#tbl tbody').innerHTML=d.documents_detail.map(x=>
-    `<tr onclick="viewDoc('${x.document_id}')"><td>${x.document_id}</td><td>${x.category}</td><td>${x.chunks}</td></tr>`).join('');
-});
-function viewDoc(id){history.pushState({doc:id},'', '?doc='+encodeURIComponent(id));showDoc(id);}
+  document.getElementById('cats').textContent=Object.keys(d.categories||{}).length;
+  allDocs=d.documents_detail||[];
+  renderDocs('');
+}).catch(()=>{document.querySelector('#tbl tbody').innerHTML='<tr><td colspan="3" class="empty" style="padding:18px">知识库加载失败</td></tr>';});
+function viewDoc(id){history.pushState({doc:id},'','?doc='+encodeURIComponent(id));showDoc(id);}
 function showDoc(id){fetch(base+'/knowledge/'+encodeURIComponent(id)+'/text').then(r=>r.json()).then(d=>{
-  document.getElementById('docTitle').textContent=d.document_id;
+  document.getElementById('docTitle').textContent=d.document_id||id;
   document.getElementById('docBody').textContent=d.content||'文档不存在';
   document.getElementById('panelView').hidden=true;
   document.getElementById('docView').hidden=false;
@@ -947,14 +990,6 @@ function showDoc(id){fetch(base+'/knowledge/'+encodeURIComponent(id)+'/text').th
 function showPanel(){document.getElementById('docView').hidden=true;document.getElementById('panelView').hidden=false;}
 window.addEventListener('popstate',()=>{const m=location.search.match(/[?&]doc=([^&]+)/);if(m)showDoc(decodeURIComponent(m[1]));else showPanel();});
 const init=location.search.match(/[?&]doc=([^&]+)/);if(init)showDoc(decodeURIComponent(init[1]));
-function loadTrace(){const id=document.getElementById('tid').value.trim();if(!id)return;
-  const box=document.getElementById('trace');box.textContent='加载中…';
-  fetch(base+'/trace/'+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
-    const s=d.summary||{};
-    const head='<div class="trace-query"><b>用户问题：</b>'+esc(s.query||'-')+'</div><div class="trace-summary"><span>策略 <b>'+esc(s.strategy||'-')+'</b></span><span>意图 <b>'+esc(s.intent||'-')+'</b></span><span>总耗时 <b>'+esc(s.latency_ms||'-')+' ms</b></span><span>LLM 调用 <b>'+esc(s.llm_calls||'-')+'</b></span><span>tokens <b>'+esc(s.tokens||'-')+'</b></span></div>';
-    const rows=(d.steps||[]).map((x,i)=>'<div class="trace-step kind-'+esc(x.kind||'')+'"><span class="trace-time">'+esc(x.time)+'</span><span class="trace-stage">'+(i+1)+'. '+esc(x.stage)+'</span><span class="trace-detail">'+esc(x.detail)+'</span><span class="trace-duration">'+esc(x.duration||'')+'</span></div>').join('');
-    box.innerHTML=head+'<div class="trace-steps">'+(rows||'<div class="trace-step"><span class="trace-detail">没有匹配的事件</span></div>')+'</div>';
-  }).catch(()=>{box.textContent='回放失败';});}
 </script></body></html>"""
 
 

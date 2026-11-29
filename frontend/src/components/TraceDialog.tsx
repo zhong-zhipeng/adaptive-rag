@@ -94,7 +94,7 @@ export function TraceDialog({ traceId, query, onClose }: TraceDialogProps) {
                   {isOpen && groups.length > 0 && <div className="trace-step-detail">{groups.map((group, gi) => <PayloadGroup group={group} key={gi} />)}</div>}
                 </div>;
               })}
-              {!data.steps?.length && <p className="doc-loading">没有匹配的事件</p>}
+              {!data.steps?.length && <p className="doc-loading">暂无匹配的 Trace 日志事件</p>}
             </div>
           </>}
     </div>
