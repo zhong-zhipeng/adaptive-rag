@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Activity, Check, ChevronDown, Copy, X } from "lucide-react";
+import { Activity, Check, ChevronDown, Copy, ExternalLink, X } from "lucide-react";
 import { getTrace, type TracePayloadGroup, type TraceReplay } from "../lib/api";
 
 interface TraceDialogProps {
   traceId: string;
   query: string;
   onClose: () => void;
+  onOpenReport?: () => void;
 }
 
 function PayloadGroup({ group }: { group: TracePayloadGroup }) {
@@ -20,7 +21,7 @@ function PayloadGroup({ group }: { group: TracePayloadGroup }) {
   </div>;
 }
 
-export function TraceDialog({ traceId, query, onClose }: TraceDialogProps) {
+export function TraceDialog({ traceId, query, onClose, onOpenReport }: TraceDialogProps) {
   const [data, setData] = useState<TraceReplay | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -59,13 +60,14 @@ export function TraceDialog({ traceId, query, onClose }: TraceDialogProps) {
 
   const summary = data?.summary;
 
-  return <aside className="doc-dialog trace-dialog" aria-label="Trace 回放">
+  return <aside className="doc-dialog trace-dialog" aria-label="执行过程">
     <div className="doc-dialog-head">
-      <Activity size={18} />
-      <span className="doc-dialog-title">Trace 回放</span>
+      <Activity size={17} />
+      <span className="doc-dialog-title">执行过程</span>
       <span className="trace-id-chip" title={traceId}>{traceId}</span>
-      <button className="icon-button" onClick={() => void copyId()} aria-label="复制 trace_id" title={copied ? "已复制" : "复制 trace_id"}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
-      <button className="icon-button" onClick={onClose} aria-label="关闭 Trace" title="关闭"><X size={18} /></button>
+      {onOpenReport && <button className="icon-button" onClick={onOpenReport} aria-label="新标签展开完整报告" title="新标签展开完整报告（含向量分布图）"><ExternalLink size={15} /></button>}
+      <button className="icon-button" onClick={() => void copyId()} aria-label="复制 trace_id" title={copied ? "已复制" : "复制 trace_id"}>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
+      <button className="icon-button" onClick={onClose} aria-label="关闭执行过程" title="关闭"><X size={17} /></button>
     </div>
     <div className="doc-dialog-body trace-dialog-body">
       {error ? <p className="doc-error">{error}</p>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, Check, Copy, FileText, ShieldCheck } from "lucide-react";
+import { Activity, Check, Copy, RotateCcw, ShieldCheck } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { ActionProposal, Citation, Conversation, Message } from "../types";
@@ -34,12 +34,12 @@ interface MessageViewProps {
   busy: boolean;
   onConfirm: (action: ActionProposal, messageId: string) => void;
   onCancel: (messageId: string) => void;
+  onRetry?: (prompt: string) => void;
   onOpenDocument?: (documentId: string, section: string | null) => void;
-  onOpenTrace?: (traceId: string, query: string) => void;
-  onOpenReport?: (traceId: string, answer: string) => void;
+  onOpenTrace?: (traceId: string, query: string, answer: string) => void;
 }
 
-export function MessageView({ conversation, busy, onConfirm, onCancel, onOpenDocument, onOpenTrace, onOpenReport }: MessageViewProps) {
+export function MessageView({ conversation, busy, onConfirm, onCancel, onRetry, onOpenDocument, onOpenTrace }: MessageViewProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [conversation.messages]);
@@ -63,12 +63,14 @@ export function MessageView({ conversation, busy, onConfirm, onCancel, onOpenDoc
               <CitationList citations={message.citations ?? []} onOpen={(documentId, section) => onOpenDocument?.(documentId, section)} />
               {message.pendingAction && <ActionCard action={message.pendingAction} disabled={busy} onConfirm={() => onConfirm(message.pendingAction!, message.id)} onCancel={() => onCancel(message.id)} />}
               <div className="message-tools">
-                {message.traceId && <button className="report-chip" aria-label="查看回答全貌" title="在新标签打开回答全貌：改写 / 检索 / 向量图 / 精排 / 忠实度" onClick={() => onOpenReport?.(message.traceId!, message.content)}><FileText size={13} /> 回答全貌</button>}
-                {message.traceId && <button className="trace-chip" aria-label="查看 Trace 回放" title={message.traceId} onClick={() => { const previous = conversation.messages[index - 1]; onOpenTrace?.(message.traceId!, previous?.role === "user" ? previous.content : ""); }}><Activity size={12} /> trace {message.traceId}</button>}
+                {message.traceId && <button className="report-chip" aria-label="查看执行过程" title="查看本次回答的检索与执行过程" onClick={() => { const previous = conversation.messages[index - 1]; onOpenTrace?.(message.traceId!, previous?.role === "user" ? previous.content : "", message.content); }}><Activity size={13} /> 执行过程</button>}
                 <button aria-label="复制回答" title="复制回答" onClick={() => void copy(message)}>{copiedId === message.id ? <Check size={16} /> : <Copy size={16} />}</button>
               </div>
             </>}
-            {message.state === "stopped" && <span className="message-note">生成已停止</span>}
+            {(message.state === "error" || message.state === "stopped") && <div className="message-tools">
+              <span className="message-note">{message.state === "stopped" ? "生成已停止" : "生成失败"}</span>
+              {!busy && conversation.messages[index - 1]?.role === "user" && <button className="trace-chip" aria-label="重试" onClick={() => { const prev = conversation.messages[index - 1]; if (prev) onRetry?.(prev.content); }}><RotateCcw size={12} /> 重试</button>}
+            </div>}
           </div>
         </div>)}
     <div ref={endRef} />

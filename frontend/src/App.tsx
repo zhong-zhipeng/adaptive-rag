@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Headphones, Moon, Package, PanelLeftOpen, Receipt, RotateCcw, Sun } from "lucide-react";
-import { checkHealth } from "./lib/api";
+import { checkHealth, getCapabilities } from "./lib/api";
 import { useChat } from "./hooks/useChat";
 import { Composer } from "./components/Composer";
 import { DocumentDialog } from "./components/DocumentDialog";
@@ -9,9 +9,9 @@ import { MessageView } from "./components/MessageView";
 import { SearchDialog } from "./components/SearchDialog";
 import { Sidebar } from "./components/Sidebar";
 import { TraceDialog } from "./components/TraceDialog";
-import type { ActionProposal } from "./types";
+import type { ActionProposal, Capabilities } from "./types";
 
-type RightPanel = { type: "doc"; documentId: string; section: string | null } | { type: "trace"; traceId: string; query: string } | null;
+type RightPanel = { type: "doc"; documentId: string; section: string | null } | { type: "trace"; traceId: string; query: string; answer: string } | null;
 
 const SUGGESTIONS = [
   { Icon: RotateCcw, title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
@@ -28,6 +28,7 @@ function App() {
   const [panel, setPanel] = useState<RightPanel>(null);
   const [draft, setDraft] = useState("");
   const [healthy, setHealthy] = useState<boolean | null>(null);
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">(() => localStorage.getItem("adaptive-rag-theme") === "dark" ? "dark" : "light");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -39,6 +40,9 @@ function App() {
     const controller = new AbortController();
     void checkHealth(controller.signal).then((ok) => {
       if (!controller.signal.aborted) setHealthy(ok);
+    });
+    void getCapabilities(controller.signal).then((caps) => {
+      if (!controller.signal.aborted && caps) setCapabilities(caps);
     });
     return () => controller.abort();
   }, []);
@@ -75,6 +79,9 @@ function App() {
   }
 
   const toggleTheme = () => setTheme((prev) => prev === "light" ? "dark" : "light");
+  const capTitle = capabilities
+    ? `LLM: ${capabilities.llm} · 检索: ${capabilities.retriever} · 向量: ${capabilities.vector_store}${capabilities.degraded ? "（降级）" : ""}`
+    : undefined;
 
   return <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} onContextMenu={handleContextMenu}>
     <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} theme={theme} />
@@ -86,17 +93,17 @@ function App() {
           <button className="icon-button theme-toggle" aria-label={theme === "light" ? "切换深色模式" : "切换浅色模式"} title={theme === "light" ? "深色模式" : "浅色模式"} onClick={toggleTheme}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.6} /> : <Sun size={16} strokeWidth={1.6} />}
           </button>
-          <span className={`connection-pill ${healthy === false ? "offline" : ""}`}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span>
+          <span className={`connection-pill ${healthy === false ? "offline" : ""}`} title={capTitle}><span />{healthy === null ? "连接中" : healthy ? "已连接" : "服务未连接"}</span>
         </div>
       </header>
       {healthy === false && <div className="service-banner" role="status"><strong>暂时无法连接服务</strong><span>请确认后端已启动后重试。</span></div>}
-      {chat.active ? <div className="chat-content"><MessageView conversation={chat.active} busy={chat.busy} onConfirm={confirm} onCancel={(messageId) => chat.dismissAction(chat.active!.id, messageId)} onOpenDocument={(documentId, section) => setPanel({ type: "doc", documentId, section })} onOpenTrace={(traceId, query) => setPanel({ type: "trace", traceId, query })} onOpenReport={(traceId, answer) => { try { sessionStorage.setItem(`report_answer_${traceId}`, answer); } catch { /* 存储不可用时报告页回退到空 */ } window.open(`/api/v1/admin/report/${encodeURIComponent(traceId)}`, "_blank", "noopener,noreferrer"); }} /></div>
+      {chat.active ? <div className="chat-content"><MessageView conversation={chat.active} busy={chat.busy} onConfirm={confirm} onCancel={(messageId) => chat.dismissAction(chat.active!.id, messageId)} onRetry={(prompt) => void chat.send(prompt)} onOpenDocument={(documentId, section) => setPanel({ type: "doc", documentId, section })} onOpenTrace={(traceId, query, answer) => setPanel({ type: "trace", traceId, query, answer })} /></div>
         : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>结合政策知识、订单查询与售后服务，在一次对话中完成回答。</p><div className="suggestions">{SUGGESTIONS.map(({ Icon, title, prompt }) => <button key={title} onClick={() => suggest(prompt)}><span className="suggestion-icon"><Icon size={16} strokeWidth={1.6} /></span><span><strong>{title}</strong><small>{prompt}</small></span><ArrowRight size={14} strokeWidth={1.6} /></button>)}</div></div></div>}
       <Composer busy={chat.busy} onSend={(message) => void chat.send(message)} onStop={chat.stop} draft={draft} onDraft={setDraft} inputRef={inputRef} />
     </main>
     {searchOpen && <SearchDialog conversations={chat.conversations} onClose={() => setSearchOpen(false)} onSelect={selectChat} />}
     {panel?.type === "doc" && <DocumentDialog documentId={panel.documentId} section={panel.section} onClose={() => setPanel(null)} />}
-    {panel?.type === "trace" && <TraceDialog traceId={panel.traceId} query={panel.query} onClose={() => setPanel(null)} />}
+    {panel?.type === "trace" && <TraceDialog traceId={panel.traceId} query={panel.query} onClose={() => setPanel(null)} onOpenReport={() => { try { sessionStorage.setItem(`report_answer_${panel.traceId}`, panel.answer); } catch { /* 存储不可用时报告页回退到空 */ } window.open(`/api/v1/admin/report/${encodeURIComponent(panel.traceId)}`, "_blank", "noopener,noreferrer"); }} />}
   </div>;
 }
 

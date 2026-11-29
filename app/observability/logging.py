@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from contextvars import ContextVar
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 try:
@@ -48,9 +49,15 @@ def configure_logging(settings: Settings) -> None:
     if settings.app_env != "testing":
         log_path = default_log_path()
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        file_handler = logging.FileHandler(log_path, encoding="utf-8")
+        file_handler = RotatingFileHandler(
+            log_path,
+            maxBytes=10 * 1024 * 1024,
+            backupCount=3,
+            encoding="utf-8",
+        )
         file_handler.setFormatter(formatter)
         file_handler.addFilter(context_filter)
         root.addHandler(file_handler)
 
     root.setLevel(settings.log_level.upper())
+    logging.getLogger("jieba").setLevel(logging.WARNING)

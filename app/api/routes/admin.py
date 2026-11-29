@@ -1,7 +1,6 @@
 """Admin routes for tool, skill, knowledge and trace introspection."""
 
 import hmac
-import html
 import json
 import re
 from collections import Counter
@@ -66,32 +65,6 @@ async def knowledge_stats(container: AppContainer = Depends(get_container)) -> d
         "categories": dict(Counter(item["category"] for item in docs.values())),
         "documents_detail": sorted(docs.values(), key=lambda x: x["document_id"]),
     }
-
-
-@router.get(
-    "/knowledge/{document_id}", response_class=HTMLResponse, dependencies=[Depends(require_admin)]
-)
-async def knowledge_document(
-    document_id: str, container: AppContainer = Depends(get_container)
-) -> HTMLResponse:
-    from app.retrieval.chunking import document_id_from_path
-
-    root = Path(container.settings.knowledge_dir)
-    for path in sorted(root.glob("*.md")):
-        if document_id_from_path(path, root=root) == document_id:
-            text = path.read_text(encoding="utf-8", errors="replace")
-            body = html.escape(text)
-            return HTMLResponse(
-                "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
-                f"<title>{html.escape(document_id)}</title>"
-                "<style>body{font-family:-apple-system,sans-serif;background:#0f1115;color:#e8e8e8;"
-                "margin:0;padding:24px}h1{font-size:18px}pre{background:#1b1f27;padding:16px;"
-                "border-radius:8px;white-space:pre-wrap;line-height:1.6}a{color:#5aa9ff}</style>"
-                "</head><body>"
-                f"<p><a href='javascript:history.back()'>← 返回面板</a></p>"
-                f"<h1>{html.escape(document_id)}</h1><pre>{body}</pre></body></html>"
-            )
-    return HTMLResponse("<h1>文档不存在</h1>", status_code=404)
 
 
 @router.get("/knowledge/{document_id}/text", dependencies=[Depends(require_admin)])
@@ -999,10 +972,7 @@ async def admin_panel() -> HTMLResponse:
 
 
 async def _answer_from_db(summary: dict, container: AppContainer) -> str:
-    """旧日志没有 answer 字段时，从会话库按 session_id 找回这条回答。
-
-    取该会话最后一条 assistant 消息；演示场景都是问完立刻看报告，够用。
-    """
+    """旧日志没有 answer 字段时，从会话库按 session_id 找回最近一条回答。"""
     session_id = str(summary.get("session_id") or "-")
     if session_id == "-":
         return ""
