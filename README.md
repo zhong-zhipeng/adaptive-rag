@@ -14,6 +14,13 @@
 
 ## 快速开始
 
+在 macOS 打开「终端」、Windows 打开 PowerShell 后依次执行：
+
+```bash
+git clone https://github.com/zhong-zhipeng/adaptive-rag.git
+cd adaptive-rag
+```
+
 ### Docker
 
 安装 Docker Desktop 后，在仓库根目录执行：
@@ -24,9 +31,9 @@ docker compose up --build -d
 
 启动后浏览器打开 `http://127.0.0.1:8000`，健康检查在 `/api/v1/health`，API 文档在 `/docs`。
 
-### 本地开发
+### 本地运行（一条命令自动打开浏览器）
 
-需要 Python 3.11+；启动前端工作台另需 Node.js 与 npm。
+需要 Python 3.11+；构建前端工作台另需 Node.js 与 npm。
 
 **macOS / Linux**
 
@@ -35,7 +42,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env
-uvicorn app.asgi:app --reload --port 8002
+cd frontend && npm ci && npm run build && cd ..
+python -m app.run
 ```
 
 **Windows PowerShell**
@@ -45,24 +53,24 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 Copy-Item .env.example .env
+cd frontend; npm ci; npm run build; cd ..
+python -m app.run
+```
+
+`python -m app.run` 启动就绪后会自动在浏览器打开 `http://127.0.0.1:8002`；无桌面环境可加 `--no-browser`，指定端口可加 `--port`。之后再次运行只需激活虚拟环境并执行 `python -m app.run`。
+
+前端开发热更新模式（另开两个终端）：
+
+```bash
 uvicorn app.asgi:app --reload --port 8002
 ```
 
-新开一个终端启动前端工作台（macOS / Linux / Windows PowerShell 通用）：
-
 ```bash
 cd frontend
-npm ci
 npm run dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173`。Vite 开发服务器会将 `/api` 请求代理到本地 FastAPI（`http://127.0.0.1:8002`）。
-
-也可在根目录运行终端对话入口：
-
-```bash
-python -m app.cli
-```
+开发模式浏览器访问 `http://127.0.0.1:5173`（Vite 会将 `/api` 代理到 `http://127.0.0.1:8002`）。也可在根目录运行 `python -m app.cli` 进入终端对话。
 
 ## 配置示例
 
