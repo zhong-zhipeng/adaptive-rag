@@ -51,6 +51,62 @@ class LLMConfigPayload(BaseModel):
     model: str = "deepseek-chat"
 
 
+class LLMModelsPayload(BaseModel):
+    api_key: str | None = None
+    base_url: str = "https://api.deepseek.com"
+
+
+@router.post("/llm-models", dependencies=[Depends(require_admin)])
+async def fetch_llm_models(
+    payload: LLMModelsPayload,
+    container: AppContainer = Depends(get_container),
+) -> dict:
+    import httpx
+    from fastapi import HTTPException
+
+    raw_base = _clean_env_value(payload.base_url).rstrip("/") or "https://api.deepseek.com"
+    key = (
+        _clean_env_value(payload.api_key)
+        if payload.api_key is not None and payload.api_key.strip()
+        else container.settings.deepseek_api_key.get_secret_value().strip()
+    )
+    if not key:
+        raise HTTPException(status_code=400, detail="请先填写 API Key")
+
+    candidates = [f"{raw_base}/models"]
+    if not raw_base.endswith("/v1"):
+        candidates.append(f"{raw_base}/v1/models")
+
+    headers = {"Authorization": f"Bearer {key}"}
+    last_error = "无法获取模型列表"
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        for url in candidates:
+            try:
+                resp = await client.get(url, headers=headers)
+            except httpx.HTTPError:
+                last_error = "请求接口失败，请检查 Base URL 或网络"
+                continue
+            if resp.status_code == 401:
+                raise HTTPException(status_code=401, detail="API Key 无效或无权限")
+            if resp.status_code >= 400:
+                last_error = f"接口返回 HTTP {resp.status_code}"
+                continue
+            data = resp.json()
+            items = data.get("data") if isinstance(data, dict) else None
+            if not isinstance(items, list):
+                last_error = "接口返回格式不包含模型列表"
+                continue
+            models = sorted(
+                {
+                    str(item["id"]).strip()
+                    for item in items
+                    if isinstance(item, dict) and item.get("id")
+                }
+            )
+            return {"models": models}
+    raise HTTPException(status_code=502, detail=last_error)
+
+
 def _mask_key(raw: str) -> str:
     value = raw.strip()
     if not value:
