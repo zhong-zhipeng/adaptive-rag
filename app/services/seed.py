@@ -2,16 +2,23 @@
 
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import OrderStatus
 from app.core.time import utcnow
-from app.repositories.models import OrderItemRow, OrderRow, ProductRow
+from app.repositories.models import OrderItemRow, OrderRow, ProductRow, RefundRow, ReturnRow
+
+DEMO_ORDER_IDS = ("ORD10001", "ORD10002", "ORD10003")
 
 
-async def seed_demo_data(session: AsyncSession) -> None:
-    """Insert missing demo rows without changing existing orders or products."""
+async def seed_demo_data(session: AsyncSession, *, reset: bool = False) -> None:
+    """Insert missing demo rows; when reset=True, restore the 3 demo orders to initial state."""
+    if reset:
+        await session.execute(delete(RefundRow).where(RefundRow.order_id.in_(DEMO_ORDER_IDS)))
+        await session.execute(delete(ReturnRow).where(ReturnRow.order_id.in_(DEMO_ORDER_IDS)))
+        await session.execute(delete(OrderItemRow).where(OrderItemRow.order_id.in_(DEMO_ORDER_IDS)))
+        await session.execute(delete(OrderRow).where(OrderRow.order_id.in_(DEMO_ORDER_IDS)))
     now = utcnow()
     products = [
         ProductRow(
@@ -49,6 +56,15 @@ async def seed_demo_data(session: AsyncSession) -> None:
         OrderRow(
             order_id="ORD10001",
             user_id="u_demo",
+            status=OrderStatus.PAID.value,
+            total_cents=7900,
+            created_at=now - timedelta(hours=5),
+            paid_at=now - timedelta(hours=5),
+            receiver_city="杭州",
+        ),
+        OrderRow(
+            order_id="ORD10002",
+            user_id="u_demo",
             status=OrderStatus.SHIPPED.value,
             total_cents=29900,
             created_at=now - timedelta(days=3),
@@ -58,7 +74,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
             receiver_city="上海",
         ),
         OrderRow(
-            order_id="ORD10002",
+            order_id="ORD10003",
             user_id="u_demo",
             status=OrderStatus.DELIVERED.value,
             total_cents=3900,
@@ -69,15 +85,6 @@ async def seed_demo_data(session: AsyncSession) -> None:
             tracking_no="YT998877",
             receiver_city="北京",
         ),
-        OrderRow(
-            order_id="ORD10003",
-            user_id="u_demo",
-            status=OrderStatus.PAID.value,
-            total_cents=7900,
-            created_at=now - timedelta(hours=5),
-            paid_at=now - timedelta(hours=5),
-            receiver_city="杭州",
-        ),
     ]
     for order in orders:
         if await session.get(OrderRow, order.order_id) is None:
@@ -85,6 +92,14 @@ async def seed_demo_data(session: AsyncSession) -> None:
     items = [
         OrderItemRow(
             order_id="ORD10001",
+            sku="SKU-TEE",
+            name="纯棉T恤",
+            quantity=1,
+            unit_price_cents=7900,
+            customized=False,
+        ),
+        OrderItemRow(
+            order_id="ORD10002",
             sku="SKU-HEADSET",
             name="降噪耳机 Pro",
             quantity=1,
@@ -92,20 +107,12 @@ async def seed_demo_data(session: AsyncSession) -> None:
             customized=False,
         ),
         OrderItemRow(
-            order_id="ORD10002",
+            order_id="ORD10003",
             sku="SKU-MUG-CUSTOM",
             name="定制马克杯",
             quantity=1,
             unit_price_cents=3900,
             customized=True,
-        ),
-        OrderItemRow(
-            order_id="ORD10003",
-            sku="SKU-TEE",
-            name="纯棉T恤",
-            quantity=1,
-            unit_price_cents=7900,
-            customized=False,
         ),
     ]
     existing_items = set(

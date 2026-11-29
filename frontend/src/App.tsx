@@ -16,7 +16,7 @@ type RightPanel = { type: "doc"; documentId: string; section: string | null } | 
 
 const SUGGESTIONS = [
   { Icon: RotateCcw, title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
-  { Icon: Package, title: "物流进度", prompt: "帮我查一下 ORD10001 的物流进度" },
+  { Icon: Package, title: "物流进度", prompt: "帮我查一下 ORD10002 的物流进度" },
   { Icon: Receipt, title: "支付与发票", prompt: "电子发票一般多久可以开具？" },
   { Icon: Headphones, title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
 ];

@@ -108,7 +108,11 @@ async def build_retrieval(settings: Settings, redis):
     return retriever, reranker, store
 
 
-async def build_container(settings: Settings, seed: bool = False) -> AppContainer:
+async def build_container(
+    settings: Settings,
+    seed: bool = False,
+    reset_seed: bool = False,
+) -> AppContainer:
     """Compose runtime services from independently testable infrastructure builders."""
     llm: LLMProvider = (
         DeepSeekProvider(settings) if settings.llm_configured else OfflineLLMProvider()
@@ -144,7 +148,7 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
     )
     if seed:
         async with session_factory() as session:
-            await seed_demo_data(session)
+            await seed_demo_data(session, reset=reset_seed)
             await session.commit()
     policy_runs = None
     if settings.policy_checkpoint_enabled:

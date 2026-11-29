@@ -18,7 +18,7 @@ from app.services.container import build_retrieval
 from app.services.seed import seed_demo_data
 
 
-def call(name="get_order", order="ORD10003", call_id="native-1", arguments=None):
+def call(name="get_order", order="ORD10001", call_id="native-1", arguments=None):
     return {
         "id": call_id,
         "type": "function",
@@ -144,7 +144,7 @@ async def test_native_read_round_trip_and_ledger(runtime, stream):
     service, _ = runtime
     model = ModelHTTP([call()])
     chat = service(model)
-    request = ChatRequest(message="查订单 ORD10003", user_id="u_demo")
+    request = ChatRequest(message="查订单 ORD10001", user_id="u_demo")
     if stream:
         events = [e async for e in chat.stream(request, trace_id="native-stream")]
         result = next(e["data"] for e in events if e["event"] == "answer")
@@ -165,12 +165,12 @@ async def test_write_waits_for_confirmation_and_reuses_original_native_message(r
     model = ModelHTTP([call("cancel_order")], label="cancel_order")
     chat = service(model)
     first = await chat.chat(
-        ChatRequest(message="取消订单 ORD10003", user_id="u_demo"), trace_id="propose"
+        ChatRequest(message="取消订单 ORD10001", user_id="u_demo"), trace_id="propose"
     )
     assert first.pending_action and first.llm_usage.logical_calls == 3
     assert model.exchanges == []
     async with factory() as db:
-        assert (await db.get(OrderRow, "ORD10003")).status == "paid"
+        assert (await db.get(OrderRow, "ORD10001")).status == "paid"
     request = ChatRequest(
         message="确认执行",
         user_id="u_demo",
@@ -185,7 +185,7 @@ async def test_write_waits_for_confirmation_and_reuses_original_native_message(r
     repeated = await chat.chat(request, trace_id="confirm-again")
     assert repeated.answer == confirmed.answer
     async with factory() as db:
-        assert (await db.get(OrderRow, "ORD10003")).status == "cancelled"
+        assert (await db.get(OrderRow, "ORD10001")).status == "cancelled"
         assert (
             await db.scalar(
                 select(func.count())
@@ -200,12 +200,12 @@ async def test_disallowed_write_is_not_executed_and_every_call_gets_a_reply(runt
     service, factory = runtime
     model = ModelHTTP([call(), call("cancel_order", call_id="blocked-write")])
     result = await service(model).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="blocked"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="blocked"
     )
     assert result.pending_action is None
     assert [r["success"] for r in model.exchanges[0]] == [True, False]
     async with factory() as db:
-        assert (await db.get(OrderRow, "ORD10003")).status == "paid"
+        assert (await db.get(OrderRow, "ORD10001")).status == "paid"
 
 
 @pytest.mark.parametrize(
@@ -215,33 +215,33 @@ async def test_bad_call_is_returned_as_failure_without_execution(runtime, bad_ca
     service, factory = runtime
     model = ModelHTTP([bad_call])
     result = await service(model).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="bad"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="bad"
     )
     assert "失败" in result.answer
     assert model.exchanges[0][0]["success"] is False
     async with factory() as db:
-        assert (await db.get(OrderRow, "ORD10003")).status == "paid"
+        assert (await db.get(OrderRow, "ORD10001")).status == "paid"
 
 
 @pytest.mark.parametrize("max_tools", [1, 6])
 async def test_same_tool_multiple_ids_and_execution_limit(runtime, max_tools):
     service, _ = runtime
-    model = ModelHTTP([call(call_id="one"), call(order="ORD10001", call_id="two")])
+    model = ModelHTTP([call(call_id="one"), call(order="ORD10003", call_id="two")])
     await service(model, max_tools=max_tools).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="limited"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="limited"
     )
     assert len(model.exchanges[0]) == 2
-    assert model.exchanges[0][0]["output"]["order_id"] == "ORD10003"
+    assert model.exchanges[0][0]["output"]["order_id"] == "ORD10001"
     assert model.exchanges[0][1]["success"] is (max_tools > 1)
     if max_tools > 1:
-        assert model.exchanges[0][1]["output"]["order_id"] == "ORD10001"
+        assert model.exchanges[0][1]["output"]["order_id"] == "ORD10003"
 
 
 async def test_pydantic_failure_uses_existing_read_fallback_and_keeps_call_id(runtime):
     service, _ = runtime
     model = ModelHTTP([call(arguments="{}")])
     await service(model).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="args"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="args"
     )
     result = model.exchanges[0][0]
     assert result["tool_call_id"] == "native-1"
@@ -253,12 +253,12 @@ async def test_no_tool_call_response_does_not_invent_an_execution(runtime):
     service, factory = runtime
     model = ModelHTTP([])
     result = await service(model).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="no-call"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="no-call"
     )
     assert result.pending_action is None
     assert model.exchanges == [[]]
     async with factory() as db:
-        assert (await db.get(OrderRow, "ORD10003")).status == "paid"
+        assert (await db.get(OrderRow, "ORD10001")).status == "paid"
 
 
 async def test_planning_retry_is_one_logical_call_and_no_repeated_execution(runtime, monkeypatch):
@@ -266,7 +266,7 @@ async def test_planning_retry_is_one_logical_call_and_no_repeated_execution(runt
     monkeypatch.setattr("app.core.retry._full_jitter_delay", lambda *args: 0)
     model = ModelHTTP([call()], retry_plan=True)
     result = await service(model).chat(
-        ChatRequest(message="查订单 ORD10003", user_id="u_demo"), trace_id="retry"
+        ChatRequest(message="查订单 ORD10001", user_id="u_demo"), trace_id="retry"
     )
     assert model.plan_attempts == 2 and len(model.exchanges) == 1
     assert result.llm_usage.logical_calls == 5

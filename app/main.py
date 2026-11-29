@@ -31,7 +31,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Build the container on startup and release it on shutdown."""
     settings = get_settings()
     configure_logging(settings)
-    container = await build_container(settings)
+    container = await build_container(
+        settings,
+        seed=settings.app_env == "development",
+        reset_seed=settings.app_env == "development",
+    )
     app.state.container = container
     try:
         yield
