@@ -123,7 +123,7 @@ td.clickable:hover{text-decoration-color:var(--accent)}
   <span class="tid-pill" id="tid"></span>
   <div class="topbar-right">
     <button class="btn" id="themeBtn" onclick="toggleTheme()">深色</button>
-    <a class="btn" href="/api/v1/admin/panel" style="text-decoration:none">管理面板</a>
+    <a class="btn" href="/api/v1/admin/panel" style="text-decoration:none">知识库</a>
   </div>
 </div></header>
 <main class="wrap">

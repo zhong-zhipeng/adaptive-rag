@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ExternalLink, Moon, PanelLeftClose, Plus, Search, Sun, Trash2, X } from "lucide-react";
+import { BookOpen, Check, Moon, PanelLeftClose, Plus, Search, Settings, Sun, Trash2, X } from "lucide-react";
 import type { Conversation } from "../types";
 import { Logo } from "./Logo";
 
@@ -25,6 +25,7 @@ interface SidebarProps {
   onSearch: () => void;
   onTheme: () => void;
   onOpenPanel: () => void;
+  onOpenSettings: () => void;
   theme: "light" | "dark";
 }
 
@@ -69,9 +70,13 @@ export function Sidebar(props: SidebarProps) {
           {props.theme === "light" ? <Moon size={16} strokeWidth={1.6} /> : <Sun size={16} strokeWidth={1.6} />}
           <span>{props.theme === "light" ? "深色模式" : "浅色模式"}</span>
         </button>
-        <button className="sidebar-footer-button" onClick={props.onOpenPanel} title="在新标签页打开管理面板">
-          <ExternalLink size={16} strokeWidth={1.6} />
-          <span>管理面板</span>
+        <button className="sidebar-footer-button" onClick={props.onOpenPanel} title="浏览知识库文档">
+          <BookOpen size={16} strokeWidth={1.6} />
+          <span>知识库</span>
+        </button>
+        <button className="sidebar-footer-button" onClick={props.onOpenSettings} title="查看或更换 API 配置">
+          <Settings size={16} strokeWidth={1.6} />
+          <span>模型设置</span>
         </button>
       </div>
     </aside>

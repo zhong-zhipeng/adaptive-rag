@@ -51,6 +51,18 @@ class AppContainer:
         self.vector_store = vector_store
         self.policy_runs = policy_runs
 
+    async def reload_llm(self, settings: Settings) -> None:
+        old_llm = self.llm
+        new_llm: LLMProvider = (
+            DeepSeekProvider(settings) if settings.llm_configured else OfflineLLMProvider()
+        )
+        self.settings = settings
+        self.llm = new_llm
+        self.chat_service.update_llm(new_llm, settings)
+        closer = getattr(old_llm, "aclose", None)
+        if closer:
+            await closer()
+
     async def aclose(self) -> None:
         if self.policy_runs is not None:
             await self.policy_runs.aclose()

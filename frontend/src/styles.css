@@ -221,6 +221,22 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .search-results small { color: var(--muted); font-size: 11px; }
 .search-results p { text-align: center; padding: 28px 10px; color: var(--muted); font-size: 13px; }
 
+.settings-dialog { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); isolation: isolate; overflow: hidden; }
+.settings-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid var(--soft-border); }
+.settings-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
+.settings-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.settings-head .icon-button { margin-left: auto; }
+.settings-form { padding: 16px 18px 18px; display: grid; gap: 13px; }
+.settings-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.settings-field input { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); color: var(--text); font-size: 13px; outline: none; }
+.settings-field input:focus { border-color: var(--accent); }
+.secret-input { -webkit-text-security: disc; }
+.settings-note { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.settings-note code { padding: 1px 4px; border-radius: 4px; background: var(--bubble); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.settings-error { margin: 0; font-size: 12px; color: var(--danger); }
+.settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.settings-actions button { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+
 .doc-dialog { flex: 0 0 min(560px, 44vw); width: min(560px, 44vw); height: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); border-left: 1px solid var(--border); animation: doc-slide-in 0.16s ease-out; }
 @keyframes doc-slide-in { from { transform: translateX(16px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
 .doc-dialog-head { height: 56px; min-height: 56px; display: flex; align-items: center; gap: 9px; padding: 0 16px; border-bottom: 1px solid var(--border); color: var(--muted); }

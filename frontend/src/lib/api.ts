@@ -21,6 +21,36 @@ export async function getCapabilities(signal?: AbortSignal): Promise<Capabilitie
   }
 }
 
+export interface LLMConfig {
+  configured: boolean;
+  api_key_masked: string;
+  base_url: string;
+  model: string;
+}
+
+export async function getLLMConfig(signal?: AbortSignal): Promise<LLMConfig | null> {
+  try {
+    const response = await fetch(`${API_BASE}/api/v1/admin/llm-config`, { signal });
+    return response.ok ? await response.json() as LLMConfig : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLLMConfig(payload: {
+  api_key?: string;
+  base_url: string;
+  model: string;
+}): Promise<LLMConfig> {
+  const response = await fetch(`${API_BASE}/api/v1/admin/llm-config`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(`保存失败（HTTP ${response.status}）`);
+  return await response.json() as LLMConfig;
+}
+
 export async function getDocumentText(
   documentId: string,
   signal?: AbortSignal,

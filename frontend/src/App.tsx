@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Headphones, Moon, Package, PanelLeftOpen, Receipt, RotateCcw, Sun } from "lucide-react";
-import { checkHealth, getCapabilities } from "./lib/api";
+import { ArrowRight, Headphones, Maximize2, Minimize2, Moon, Package, PanelLeftOpen, Receipt, RotateCcw, Sun } from "lucide-react";
+import { checkHealth, getCapabilities, getLLMConfig, type LLMConfig } from "./lib/api";
 import { useChat } from "./hooks/useChat";
 import { Composer } from "./components/Composer";
 import { DocumentDialog } from "./components/DocumentDialog";
 import { Logo } from "./components/Logo";
 import { MessageView } from "./components/MessageView";
 import { SearchDialog } from "./components/SearchDialog";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { Sidebar } from "./components/Sidebar";
 import { TraceDialog } from "./components/TraceDialog";
 import type { ActionProposal, Capabilities } from "./types";
@@ -29,8 +30,26 @@ function App() {
   const [draft, setDraft] = useState("");
   const [healthy, setHealthy] = useState<boolean | null>(null);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+  const [llmConfig, setLlmConfig] = useState<LLMConfig | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [firstRunSetup, setFirstRunSetup] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(() => localStorage.getItem("adaptive-rag-theme") === "dark" ? "dark" : "light");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const onFsChange = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    } else {
+      void document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -44,12 +63,20 @@ function App() {
     void getCapabilities(controller.signal).then((caps) => {
       if (!controller.signal.aborted && caps) setCapabilities(caps);
     });
+    void getLLMConfig(controller.signal).then((cfg) => {
+      if (controller.signal.aborted || !cfg) return;
+      setLlmConfig(cfg);
+      if (!cfg.configured && localStorage.getItem("adaptive-rag-llm-skipped") !== "1") {
+        setFirstRunSetup(true);
+        setSettingsOpen(true);
+      }
+    });
     return () => controller.abort();
   }, []);
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === "Escape") { setSearchOpen(false); setSidebarOpen(false); setPanel(null); }
+      if (event.key === "Escape") { setSearchOpen(false); setSidebarOpen(false); setPanel(null); setSettingsOpen(false); }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -84,12 +111,15 @@ function App() {
     : undefined;
 
   return <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} onContextMenu={handleContextMenu}>
-    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} theme={theme} />
+    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} onOpenSettings={() => { setFirstRunSetup(false); setSettingsOpen(true); }} theme={theme} />
     <main className="main-panel">
       <header className="topbar">
         <button className="icon-button open-sidebar" aria-label="打开侧栏" title="打开侧栏" onClick={() => { setSidebarCollapsed(false); setSidebarOpen(true); }}><PanelLeftOpen size={18} strokeWidth={1.6} /></button>
         <span className="model-title">Adaptive RAG</span>
         <div className="topbar-right">
+          <button className="icon-button" aria-label={fullscreen ? "退出全屏" : "进入全屏"} title={fullscreen ? "退出全屏" : "全屏"} onClick={toggleFullscreen}>
+            {fullscreen ? <Minimize2 size={15} strokeWidth={1.6} /> : <Maximize2 size={15} strokeWidth={1.6} />}
+          </button>
           <button className="icon-button theme-toggle" aria-label={theme === "light" ? "切换深色模式" : "切换浅色模式"} title={theme === "light" ? "深色模式" : "浅色模式"} onClick={toggleTheme}>
             {theme === "light" ? <Moon size={16} strokeWidth={1.6} /> : <Sun size={16} strokeWidth={1.6} />}
           </button>
@@ -102,6 +132,13 @@ function App() {
       <Composer busy={chat.busy} onSend={(message) => void chat.send(message)} onStop={chat.stop} draft={draft} onDraft={setDraft} inputRef={inputRef} />
     </main>
     {searchOpen && <SearchDialog conversations={chat.conversations} onClose={() => setSearchOpen(false)} onSelect={selectChat} />}
+    {settingsOpen && <SettingsDialog
+      config={llmConfig}
+      firstRun={firstRunSetup}
+      onClose={() => { setSettingsOpen(false); setFirstRunSetup(false); }}
+      onSkip={() => { try { localStorage.setItem("adaptive-rag-llm-skipped", "1"); } catch { /* ignore */ } setSettingsOpen(false); setFirstRunSetup(false); }}
+      onSaved={(cfg) => { setLlmConfig(cfg); setSettingsOpen(false); setFirstRunSetup(false); try { localStorage.setItem("adaptive-rag-llm-skipped", "1"); } catch { /* ignore */ } void getCapabilities().then((caps) => { if (caps) setCapabilities(caps); }); }}
+    />}
     {panel?.type === "doc" && <DocumentDialog documentId={panel.documentId} section={panel.section} onClose={() => setPanel(null)} />}
     {panel?.type === "trace" && <TraceDialog traceId={panel.traceId} query={panel.query} onClose={() => setPanel(null)} onOpenReport={() => { try { sessionStorage.setItem(`report_answer_${panel.traceId}`, panel.answer); } catch { /* 存储不可用时报告页回退到空 */ } window.open(`/api/v1/admin/report/${encodeURIComponent(panel.traceId)}`, "_blank", "noopener,noreferrer"); }} />}
   </div>;

@@ -9,10 +9,12 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.dependencies import get_container
 from app.api.report_page import build_report_html
+from app.config.settings import Settings
 from app.core.exceptions import UnauthorizedError
 from app.repositories.models import MessageRow
 from app.services.container import AppContainer
@@ -41,6 +43,97 @@ async def list_tools(container: AppContainer = Depends(get_container)) -> dict:
 @router.get("/skills", dependencies=[Depends(require_admin)])
 async def list_skills() -> dict:
     return {"skills": load_skills()}
+
+
+class LLMConfigPayload(BaseModel):
+    api_key: str | None = None
+    base_url: str = "https://api.deepseek.com"
+    model: str = "deepseek-chat"
+
+
+def _mask_key(raw: str) -> str:
+    value = raw.strip()
+    if not value:
+        return ""
+    if len(value) <= 8:
+        return "****"
+    return f"{value[:4]}...{value[-4:]}"
+
+
+def _write_env_updates(env_path: Path, updates: dict[str, str]) -> None:
+    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+    seen: set[str] = set()
+    out: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in line:
+            key = line.split("=", 1)[0].strip()
+            if key in updates:
+                out.append(f"{key}={updates[key]}")
+                seen.add(key)
+                continue
+        out.append(line)
+    for key, value in updates.items():
+        if key not in seen:
+            out.append(f"{key}={value}")
+    env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def _clean_env_value(value: str) -> str:
+    return value.replace("\r", "").replace("\n", "").strip()
+
+
+@router.get("/llm-config", dependencies=[Depends(require_admin)])
+async def get_llm_config(container: AppContainer = Depends(get_container)) -> dict:
+    settings = container.settings
+    raw_key = settings.deepseek_api_key.get_secret_value()
+    return {
+        "configured": settings.llm_configured,
+        "api_key_masked": _mask_key(raw_key),
+        "base_url": settings.deepseek_base_url,
+        "model": settings.deepseek_model,
+    }
+
+
+@router.put("/llm-config", dependencies=[Depends(require_admin)])
+async def update_llm_config(
+    payload: LLMConfigPayload,
+    container: AppContainer = Depends(get_container),
+) -> dict:
+    from pydantic import SecretStr
+
+    current = container.settings
+    base_url = _clean_env_value(payload.base_url) or "https://api.deepseek.com"
+    model = _clean_env_value(payload.model) or "deepseek-chat"
+    new_key = (
+        _clean_env_value(payload.api_key)
+        if payload.api_key is not None
+        else current.deepseek_api_key.get_secret_value()
+    )
+    env_path = Path.cwd() / ".env"
+    _write_env_updates(
+        env_path,
+        {
+            "DEEPSEEK_API_KEY": new_key,
+            "DEEPSEEK_BASE_URL": base_url,
+            "DEEPSEEK_MODEL": model,
+        },
+    )
+    updated = Settings(
+        **{
+            **current.model_dump(),
+            "deepseek_api_key": SecretStr(new_key),
+            "deepseek_base_url": base_url,
+            "deepseek_model": model,
+        }
+    )
+    await container.reload_llm(updated)
+    return {
+        "configured": updated.llm_configured,
+        "api_key_masked": _mask_key(new_key),
+        "base_url": updated.deepseek_base_url,
+        "model": updated.deepseek_model,
+    }
 
 
 @router.get("/knowledge", dependencies=[Depends(require_admin)])
@@ -864,7 +957,7 @@ async def trace_replay(trace_id: str) -> dict:
 
 PANEL_HTML = """<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>管理面板 · Adaptive RAG</title>
+<title>知识库 · Adaptive RAG</title>
 <style>
 :root{--bg:#f7f7f8;--surface:#ffffff;--subtle:#f4f4f5;--border:rgba(24,24,27,.1);--soft:rgba(24,24,27,.06);--text:#18181b;--muted:#6b7280;--accent:#0f766e;--accent-soft:#f0fdfa;--primary:#18181b;--primary-text:#ffffff;--shadow:0 1px 3px rgba(0,0,0,.04)}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141416;--surface:#1c1c1f;--subtle:#26262a;--border:rgba(255,255,255,.1);--soft:rgba(255,255,255,.06);--text:#f4f4f5;--muted:#9ca3af;--accent:#5eead4;--accent-soft:rgba(45,212,191,.12);--primary:#f4f4f5;--primary-text:#18181b;--shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -908,7 +1001,7 @@ tbody tr:last-child td{border-bottom:0}
 @media(max-width:720px){.cards{grid-template-columns:1fr}.wrap{padding:18px 14px 48px}}
 </style></head><body>
 <header class="topbar"><div class="topbar-in">
-  <span class="brand-dot">A</span><b>Adaptive RAG</b><span class="sep">/</span><span class="sub">管理面板</span>
+  <span class="brand-dot">A</span><b>Adaptive RAG</b><span class="sep">/</span><span class="sub">知识库</span>
   <div class="topbar-right">
     <button class="btn" id="themeBtn" onclick="toggleTheme()">深色</button>
     <a class="btn" href="/" style="text-decoration:none">返回工作台</a>
@@ -927,7 +1020,7 @@ tbody tr:last-child td{border-bottom:0}
 </main>
 <main class="wrap" id="docView" hidden>
   <section class="panel">
-    <div class="panel-head"><button class="btn" onclick="history.back()">← 返回面板</button><h2 id="docTitle" class="mono"></h2></div>
+    <div class="panel-head"><button class="btn" onclick="history.back()">← 返回列表</button><h2 id="docTitle" class="mono"></h2></div>
     <pre class="doc-pre" id="docBody"></pre>
   </section>
 </main>

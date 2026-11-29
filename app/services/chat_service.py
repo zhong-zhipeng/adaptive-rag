@@ -74,6 +74,17 @@ class ChatService:
             registry=self.registry,
         )
 
+    def update_llm(self, llm: LLMProvider, settings: Settings) -> None:
+        self._llm = llm
+        self._settings = settings
+        self._graph = build_graph(
+            llm=llm,
+            settings=settings,
+            retriever=self._retriever,
+            reranker=self._reranker,
+            registry=self.registry,
+        )
+
     async def chat(self, request: ChatRequest, *, trace_id: str) -> ChatResponse:
         with execution_ledger(trace_id=trace_id):
             return await self._chat(request, trace_id=trace_id)
