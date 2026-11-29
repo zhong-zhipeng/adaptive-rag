@@ -51,6 +51,27 @@ export async function saveLLMConfig(payload: {
   return await response.json() as LLMConfig;
 }
 
+export async function fetchLLMModels(payload: {
+  api_key?: string;
+  base_url: string;
+}): Promise<string[]> {
+  const response = await fetch(`${API_BASE}/api/v1/admin/llm-models`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    let message = `获取失败（HTTP ${response.status}）`;
+    try {
+      const body = await response.json() as { detail?: string };
+      if (body.detail) message = body.detail;
+    } catch { /* ignore */ }
+    throw new Error(message);
+  }
+  const data = await response.json() as { models?: string[] };
+  return Array.isArray(data.models) ? data.models : [];
+}
+
 export async function getDocumentText(
   documentId: string,
   signal?: AbortSignal,

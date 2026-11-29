@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { Check, Eye, EyeOff, X } from "lucide-react";
-import { saveLLMConfig, type LLMConfig } from "../lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { Check, Eye, EyeOff, RefreshCw, X } from "lucide-react";
+import { fetchLLMModels, saveLLMConfig, type LLMConfig } from "../lib/api";
 
 interface SettingsDialogProps {
   config: LLMConfig | null;
@@ -30,12 +30,57 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
   const [showKey, setShowKey] = useState(false);
   const [baseUrl, setBaseUrl] = useState(initialBase);
   const [model, setModel] = useState(config?.model || "deepseek-chat");
+  const [models, setModels] = useState<string[]>([]);
+  const [fetching, setFetching] = useState(false);
+  const [fetchMsg, setFetchMsg] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  async function loadModels(manual = false) {
+    const trimmedUrl = baseUrl.trim();
+    const trimmedKey = apiKey.trim();
+    if (!trimmedUrl) {
+      if (manual) setFetchMsg("请先填写 Base URL");
+      return;
+    }
+    if (!trimmedKey && !config?.configured) {
+      if (manual) setFetchMsg("请先填写 API Key");
+      return;
+    }
+    setFetching(true);
+    setFetchMsg("");
+    try {
+      const list = await fetchLLMModels({
+        base_url: trimmedUrl,
+        ...(trimmedKey ? { api_key: trimmedKey } : {}),
+      });
+      setModels(list);
+      if (list.length === 0) {
+        setFetchMsg("未返回可用模型");
+      } else if (!list.includes(model.trim())) {
+        setModel(list[0] ?? model);
+      }
+    } catch (err) {
+      setModels([]);
+      if (manual) setFetchMsg(err instanceof Error ? err.message : "获取模型列表失败");
+    } finally {
+      setFetching(false);
+    }
+  }
+
+  useEffect(() => {
+    const trimmedKey = apiKey.trim();
+    if (!trimmedKey || trimmedKey.length < 16 || !baseUrl.trim()) return;
+    const timer = window.setTimeout(() => { void loadModels(false); }, 600);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey, baseUrl]);
 
   function pickPreset(item: (typeof PRESETS)[number]) {
     setPreset(item.id);
     setError("");
+    setFetchMsg("");
+    setModels([]);
     if (item.baseUrl) setBaseUrl(item.baseUrl);
     if (item.model) setModel(item.model);
   }
@@ -87,7 +132,7 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
       </div>
 
       <form className="settings-form" onSubmit={handleSubmit}>
-        <div className="settings-section-label">选择供应商模板</div>
+        <div className="settings-section-label">选择供应商模板（OpenAI 兼容）</div>
         <div className="preset-grid">
           {PRESETS.map((item) => {
             const active = preset === item.id;
@@ -122,12 +167,17 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
             <input
               type="text"
               value={baseUrl}
-              onChange={(e) => { setBaseUrl(e.target.value); setPreset(matchPreset(e.target.value)); }}
+              onChange={(e) => { setBaseUrl(e.target.value); setPreset(matchPreset(e.target.value)); setModels([]); }}
               placeholder="https://api.deepseek.com"
             />
           </label>
           <label className="settings-field">
-            <span>模型名称</span>
+            <span className="settings-label-row">
+              模型名称
+              <button type="button" className="fetch-models-btn" onClick={() => void loadModels(true)} disabled={fetching}>
+                <RefreshCw size={11} className={fetching ? "spin" : ""} />{fetching ? "获取中" : "获取模型"}
+              </button>
+            </span>
             <input
               type="text"
               value={model}
@@ -136,6 +186,20 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
             />
           </label>
         </div>
+
+        {fetchMsg && <p className="settings-note settings-fetch-msg">{fetchMsg}</p>}
+        {models.length > 0 && <div className="model-chip-list" aria-label="可用模型列表">
+          {models.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`model-chip ${model.trim() === item ? "active" : ""}`}
+              onClick={() => setModel(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>}
 
         {firstRun && <p className="settings-note">配置保存在项目目录 <code>.env</code> 中，后续可在左下角「模型设置」修改。</p>}
         {error && <p className="settings-error">{error}</p>}
