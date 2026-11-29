@@ -77,7 +77,6 @@ app/
 knowledge/        政策文档（Markdown；生产还可 PDF/Office/HTML/图片）
 eval/             离线集 + runner
 tests/            unit / integration / e2e
-desktop/          Electron 桌面端（构建脚本与补丁）
 docs/             本手册
 ```
 

@@ -8,7 +8,7 @@
   <img alt="CI" src="https://github.com/zhong-zhipeng/adaptive-rag/actions/workflows/ci.yml/badge.svg">
 </p>
 
-Adaptive RAG 是一个面向电商客服的问答与工作流系统：按问题复杂度分流，走混合检索、多跳自纠错或受权限约束的业务工具，并用 FastAPI 提供 API、流式对话与 Web 工作台；附带 macOS 桌面端。
+Adaptive RAG 是一个面向电商客服的问答与工作流系统：按问题复杂度分流，走混合检索、多跳自纠错或受权限约束的业务工具，并用 FastAPI 提供 API、流式对话与 Web 工作台。
 
 ## 为什么做这个
 
@@ -74,7 +74,6 @@ adaptive-rag/
 │   ├── repositories/         # 订单、会话与幂等
 │   └── observability/        # 日志、指标与请求上下文
 ├── frontend/                 # React + TypeScript Web 工作台
-├── desktop/                  # Electron macOS 桌面端与构建脚本
 ├── knowledge/                # 政策文档
 ├── eval/                     # 离线评测集与 runner
 ├── tests/                    # 单元、集成与端到端测试
@@ -134,19 +133,7 @@ npm run dev
 
 访问 `http://127.0.0.1:5173`，开发服务器会把 `/api` 代理到本地 FastAPI。前端会话列表存于浏览器本地，详见[前端 README](frontend/README.md)。
 
-### macOS 桌面端
-
-`desktop/` 提供 Electron 窗口版，启动时自动拉起本地 FastAPI（`127.0.0.1:8002`），关闭窗口即退出。构建需要 macOS arm64、Node.js 20+、Python 3.11+：
-
-```bash
-python3 -m venv desktop/runtime
-./desktop/runtime/bin/pip install -e ".[rerank,docs]"
-cd frontend && npm install && npm run build && cd ..
-cd desktop/electron && npm install && cd ../..
-./desktop/build.sh
-```
-
-运行时数据位于 `~/Library/Application Support/AdaptiveRAGDesktop/`，首次启动自动生成 `.env` 模板并导入演示知识库。
+Windows 上用 `.venv\Scripts\activate` 激活虚拟环境，其余命令相同；Docker 方式在 Windows 上用 Docker Desktop 后命令一致。
 
 ## 评测与回归
 

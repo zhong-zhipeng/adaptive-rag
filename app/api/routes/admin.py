@@ -111,14 +111,7 @@ async def knowledge_document_text(
 
 
 def _log_path() -> Path:
-    candidates = [
-        Path.cwd() / "logs" / "electron-server.log",
-        Path.home() / "Library/Application Support/AdaptiveRAGDesktop/logs/electron-server.log",
-    ]
-    for path in candidates:
-        if path.exists():
-            return path
-    return candidates[-1]
+    return Path.cwd() / "logs" / "electron-server.log"
 
 
 STEP_LABELS = {
