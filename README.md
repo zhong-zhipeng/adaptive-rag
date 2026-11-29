@@ -33,7 +33,23 @@ docker compose up --build -d
 
 ### 本地运行（推荐：`uv`，自动管理 Python 版本）
 
-已安装 [uv](https://docs.astral.sh/uv/) 时，无需手动装 Python 3.11+（`uv` 会按 `uv.lock` 自动下载隔离的 Python 并在项目目录创建 `.venv/`）。构建前端工作台另需 Node.js 与 npm：
+无需手动装 Python 3.11+（`uv` 会按 `uv.lock` 自动下载隔离的 Python 并在项目目录创建 `.venv/`）。构建前端工作台另需 Node.js 与 npm。
+
+若终端提示找不到 `uv`，先执行对应系统的一行安装命令（装完后若仍未识别，重开一次终端）：
+
+**macOS / Linux**
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+**Windows PowerShell**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+安装完成后运行：
 
 **macOS / Linux**
 
