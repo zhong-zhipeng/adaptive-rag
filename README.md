@@ -31,17 +31,38 @@ docker compose up --build -d
 
 启动后浏览器打开 `http://127.0.0.1:8000`，健康检查在 `/api/v1/health`，API 文档在 `/docs`。
 
-### 本地运行（一条命令自动打开浏览器）
+### 本地运行（推荐：`uv`，自动管理 Python 版本）
 
-需要 Python 3.11+；构建前端工作台另需 Node.js 与 npm。
+已安装 [uv](https://docs.astral.sh/uv/) 时，无需手动装 Python 3.11+（`uv` 会按 `uv.lock` 自动下载隔离的 Python 并在项目目录创建 `.venv/`）。构建前端工作台另需 Node.js 与 npm：
+
+**macOS / Linux**
+
+```bash
+cd frontend && npm ci && npm run build && cd ..
+uv run python -m app.run
+```
+
+**Windows PowerShell**
+
+```powershell
+cd frontend; npm ci; npm run build; cd ..
+uv run python -m app.run
+```
+
+启动就绪后会自动在浏览器打开 `http://127.0.0.1:8002`；无桌面环境可加 `--no-browser`，指定端口可加 `--port`。之后再次运行只需执行 `uv run python -m app.run`。
+
+<details>
+<summary>备选：使用系统 <code>venv</code> + <code>pip</code>（需提前确认 Python ≥ 3.11）</summary>
+
+先运行 `python3 --version`（Windows 为 `python --version`）确认版本不低于 3.11；若系统自带版本过低，请从 [python.org](https://www.python.org/downloads/) 安装 3.11+（Windows 安装时勾选 `Add python.exe to PATH`）。
 
 **macOS / Linux**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
+pip install --upgrade pip
+pip install -e .
 cd frontend && npm ci && npm run build && cd ..
 python -m app.run
 ```
@@ -51,18 +72,20 @@ python -m app.run
 ```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-Copy-Item .env.example .env
+pip install --upgrade pip
+pip install -e .
 cd frontend; npm ci; npm run build; cd ..
 python -m app.run
 ```
 
-`python -m app.run` 启动就绪后会自动在浏览器打开 `http://127.0.0.1:8002`；无桌面环境可加 `--no-browser`，指定端口可加 `--port`。之后再次运行只需激活虚拟环境并执行 `python -m app.run`。
+</details>
+
+所有本地运行文件（`.venv/`、`.env`、`data/local/`、`frontend/node_modules/`、`frontend/dist/`）均保存在项目目录内，删除项目文件夹即可清理。
 
 前端开发热更新模式（另开两个终端）：
 
 ```bash
-uvicorn app.asgi:app --reload --port 8002
+uv run uvicorn app.asgi:app --reload --port 8002
 ```
 
 ```bash
@@ -70,7 +93,7 @@ cd frontend
 npm run dev
 ```
 
-开发模式浏览器访问 `http://127.0.0.1:5173`（Vite 会将 `/api` 代理到 `http://127.0.0.1:8002`）。也可在根目录运行 `python -m app.cli` 进入终端对话。
+开发模式浏览器访问 `http://127.0.0.1:5173`（Vite 会将 `/api` 代理到 `http://127.0.0.1:8002`）。也可在根目录运行 `uv run python -m app.cli` 进入终端对话。
 
 ## 配置示例
 
@@ -143,11 +166,13 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8002/api/v1/chat `
 在仓库根目录执行后端检查（与 CI 一致）：
 
 ```bash
-python -m ruff format --check .
-python -m ruff check .
-python -m mypy
-python -m pytest -q
+uv run --extra dev ruff format --check .
+uv run --extra dev ruff check .
+uv run --extra dev mypy
+uv run --extra dev pytest -q
 ```
+
+使用 `venv` + `pip` 时先安装 `pip install -e ".[dev]"`，再执行 `python -m ruff format --check .`、`python -m ruff check .`、`python -m mypy`、`python -m pytest -q`。
 
 在 `frontend/` 下执行前端测试与构建：
 
