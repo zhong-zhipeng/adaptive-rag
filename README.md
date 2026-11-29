@@ -65,13 +65,7 @@ cd frontend; npm ci; npm run build; cd ..
 uv run python -m app.run
 ```
 
-启动就绪后会自动在浏览器打开 `http://127.0.0.1:8002`；无桌面环境可加 `--no-browser`，指定端口可加 `--port`。之后再次运行只需执行 `uv run python -m app.run`。
-
-默认模式使用 `BM25` + 哈希向量与词法精排兜底（无需下载本地权重）。如需启用本地 `bge-small-zh-v1.5` 向量与 `bge-reranker-base` Cross-Encoder 精排，改用：
-
-```bash
-uv run --extra rerank python -m app.run
-```
+启动时会提示选择检索模式：输入 `0`（或直接回车）进入轻量模式（BM25 + 哈希向量与词法精排，无需下载权重）；输入 `1` 自动安装可选依赖并启用本地 `bge-small-zh-v1.5` 向量与 `bge-reranker-base` Cross-Encoder 精排。也可以直接传 `--lite` 或 `--rerank` 跳过交互，无桌面环境可加 `--no-browser`，指定端口可加 `--port`。
 
 <details>
 <summary>备选：使用系统 <code>venv</code> + <code>pip</code>（需提前确认 Python ≥ 3.11）</summary>
