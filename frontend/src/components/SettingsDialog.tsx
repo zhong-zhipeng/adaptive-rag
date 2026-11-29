@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Eye, EyeOff, RefreshCw, X } from "lucide-react";
 import { fetchLLMModels, saveLLMConfig, type LLMConfig } from "../lib/api";
 
@@ -35,6 +35,7 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
   const [fetchMsg, setFetchMsg] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const fetchSeqRef = useRef(0);
 
   async function loadModels(manual = false) {
     const trimmedUrl = baseUrl.trim();
@@ -47,6 +48,7 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
       if (manual) setFetchMsg("请先填写 API Key");
       return;
     }
+    const seq = ++fetchSeqRef.current;
     setFetching(true);
     setFetchMsg("");
     try {
@@ -54,6 +56,7 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
         base_url: trimmedUrl,
         ...(trimmedKey ? { api_key: trimmedKey } : {}),
       });
+      if (seq !== fetchSeqRef.current) return;
       setModels(list);
       if (list.length === 0) {
         setFetchMsg("未返回可用模型");
@@ -61,10 +64,11 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
         setModel(list[0] ?? model);
       }
     } catch (err) {
+      if (seq !== fetchSeqRef.current) return;
       setModels([]);
       if (manual) setFetchMsg(err instanceof Error ? err.message : "获取模型列表失败");
     } finally {
-      setFetching(false);
+      if (seq === fetchSeqRef.current) setFetching(false);
     }
   }
 
@@ -77,6 +81,8 @@ export function SettingsDialog({ config, firstRun = false, onClose, onSkip, onSa
   }, [apiKey, baseUrl]);
 
   function pickPreset(item: (typeof PRESETS)[number]) {
+    fetchSeqRef.current += 1;
+    setFetching(false);
     setPreset(item.id);
     setError("");
     setFetchMsg("");

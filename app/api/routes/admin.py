@@ -65,6 +65,8 @@ async def fetch_llm_models(
     from fastapi import HTTPException
 
     raw_base = _clean_env_value(payload.base_url).rstrip("/") or "https://api.deepseek.com"
+    if not raw_base.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Base URL 需以 http:// 或 https:// 开头")
     key = (
         _clean_env_value(payload.api_key)
         if payload.api_key is not None and payload.api_key.strip()
@@ -91,7 +93,11 @@ async def fetch_llm_models(
             if resp.status_code >= 400:
                 last_error = f"接口返回 HTTP {resp.status_code}"
                 continue
-            data = resp.json()
+            try:
+                data = resp.json()
+            except ValueError:
+                last_error = "接口返回不是有效的 JSON"
+                continue
             items = data.get("data") if isinstance(data, dict) else None
             if not isinstance(items, list):
                 last_error = "接口返回格式不包含模型列表"
