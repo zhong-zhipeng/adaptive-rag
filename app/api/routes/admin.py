@@ -222,6 +222,25 @@ async def knowledge_stats(container: AppContainer = Depends(get_container)) -> d
     }
 
 
+@router.get("/knowledge/{document_id}/chunks", dependencies=[Depends(require_admin)])
+async def knowledge_document_chunks(
+    document_id: str, container: AppContainer = Depends(get_container)
+) -> dict:
+    bm25 = getattr(container.retriever, "_bm25", None)
+    all_chunks = bm25._chunks if bm25 is not None else []
+    items = [
+        {
+            "chunk_id": c.chunk_id,
+            "section": c.section or "",
+            "chars": len(c.content),
+            "content": c.content,
+        }
+        for c in all_chunks
+        if c.document_id == document_id
+    ]
+    return {"document_id": document_id, "chunks": items}
+
+
 @router.get("/knowledge/{document_id}/text", dependencies=[Depends(require_admin)])
 async def knowledge_document_text(
     document_id: str, container: AppContainer = Depends(get_container)
