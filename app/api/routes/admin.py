@@ -1082,6 +1082,16 @@ tbody tr:last-child td{border-bottom:0}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
 .doc-pre{margin:0;padding:22px;white-space:pre-wrap;word-break:break-word;font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
+.tabs{margin-left:auto;display:inline-flex;padding:2px;border-radius:8px;background:var(--subtle);border:1px solid var(--soft);gap:2px}
+.tab-btn{height:26px;padding:0 11px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.chunks-wrap{padding:16px 18px;display:grid;gap:10px}
+.chunk-card{border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden}
+.chunk-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--subtle);border-bottom:1px solid var(--soft);font-size:11.5px}
+.chunk-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-weight:500}
+.chunk-sec{color:var(--text);font-weight:500}
+.chunk-len{margin-left:auto;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chunk-body{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font:13px/1.7 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;color:var(--text)}
 @media(max-width:720px){.cards{grid-template-columns:1fr}.wrap{padding:18px 14px 48px}}
 </style></head><body>
 <header class="topbar"><div class="topbar-in">
@@ -1105,8 +1115,16 @@ tbody tr:last-child td{border-bottom:0}
 </main>
 <main class="wrap" id="docView" hidden>
   <section class="panel">
-    <div class="panel-head"><button class="btn" onclick="history.back()">← 返回列表</button><h2 id="docTitle" class="mono"></h2></div>
-    <pre class="doc-pre" id="docBody"></pre>
+    <div class="panel-head">
+      <button class="btn" onclick="history.back()">← 返回列表</button>
+      <h2 id="docTitle" class="mono"></h2>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabChunks" onclick="switchTab('chunks')">切块</button>
+        <button class="tab-btn" id="tabFull" onclick="switchTab('full')">全文</button>
+      </div>
+    </div>
+    <div class="chunks-wrap" id="chunkList"></div>
+    <pre class="doc-pre" id="docBody" hidden></pre>
   </section>
 </main>
 <script>
@@ -1133,14 +1151,34 @@ fetch(base+'/knowledge').then(r=>r.json()).then(d=>{
   allDocs=d.documents_detail||[];
   renderDocs('');
 }).catch(()=>{document.querySelector('#tbl tbody').innerHTML='<tr><td colspan="3" class="empty" style="padding:18px">知识库加载失败</td></tr>';});
+function switchTab(mode){
+  const isChunks=mode==='chunks';
+  document.getElementById('tabChunks').classList.toggle('active',isChunks);
+  document.getElementById('tabFull').classList.toggle('active',!isChunks);
+  document.getElementById('chunkList').hidden=!isChunks;
+  document.getElementById('docBody').hidden=isChunks;
+}
 function viewDoc(id){history.pushState({doc:id},'','?doc='+encodeURIComponent(id));showDoc(id);}
-function showDoc(id){fetch(base+'/knowledge/'+encodeURIComponent(id)+'/text').then(r=>r.json()).then(d=>{
-  document.getElementById('docTitle').textContent=d.document_id||id;
-  document.getElementById('docBody').textContent=d.content||'文档不存在';
+function showDoc(id){
+  document.getElementById('docTitle').textContent=id;
+  document.getElementById('chunkList').innerHTML='<div class="empty">加载中…</div>';
+  document.getElementById('docBody').textContent='加载中…';
+  document.getElementById('tabChunks').textContent='切块';
+  switchTab('chunks');
   document.getElementById('panelView').hidden=true;
   document.getElementById('docView').hidden=false;
   window.scrollTo(0,0);
-});}
+  fetch(base+'/knowledge/'+encodeURIComponent(id)+'/chunks').then(r=>r.json()).then(d=>{
+    const items=d.chunks||[];
+    document.getElementById('tabChunks').textContent='切块（'+items.length+'）';
+    document.getElementById('chunkList').innerHTML=items.length?items.map(c=>
+      `<article class="chunk-card"><div class="chunk-head"><span class="chunk-id">${esc(c.chunk_id)}</span>${c.section?`<span class="chunk-sec">${esc(c.section)}</span>`:''}<span class="chunk-len">${esc(c.chars)} 字</span></div><div class="chunk-body">${esc(c.content)}</div></article>`
+    ).join(''):'<div class="empty">暂无切块数据</div>';
+  }).catch(()=>{document.getElementById('chunkList').innerHTML='<div class="empty">切块加载失败</div>';});
+  fetch(base+'/knowledge/'+encodeURIComponent(id)+'/text').then(r=>r.json()).then(d=>{
+    document.getElementById('docBody').textContent=d.content||'文档不存在';
+  }).catch(()=>{document.getElementById('docBody').textContent='原文加载失败';});
+}
 function showPanel(){document.getElementById('docView').hidden=true;document.getElementById('panelView').hidden=false;}
 window.addEventListener('popstate',()=>{const m=location.search.match(/[?&]doc=([^&]+)/);if(m)showDoc(decodeURIComponent(m[1]));else showPanel();});
 const init=location.search.match(/[?&]doc=([^&]+)/);if(init)showDoc(decodeURIComponent(init[1]));
