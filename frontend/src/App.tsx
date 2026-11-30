@@ -18,7 +18,7 @@ const SUGGESTIONS = [
   { Icon: RotateCcw, title: "政策检索", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
   { Icon: Package, title: "物流查询", prompt: "帮我查一下 ORD10002 的物流进度" },
   { Icon: ShieldCheck, title: "取消订单", prompt: "帮我取消订单 ORD10001" },
-  { Icon: Ban, title: "无答案拒答", prompt: "你们平台支持用比特币支付吗？" },
+  { Icon: Ban, title: "无答案拒答", prompt: "你们提供宇宙飞船维修服务吗？" },
 ];
 
 function App() {
