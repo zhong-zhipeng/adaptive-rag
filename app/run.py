@@ -19,16 +19,18 @@ from pathlib import Path
 import uvicorn
 
 
-def _wait_and_open(url: str, health_url: str, timeout: float = 30.0) -> None:
+def _wait_and_open(url: str, health_url: str, timeout: float = 300.0) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
             with urllib.request.urlopen(health_url, timeout=1.0) as resp:
                 if resp.status == 200:
-                    webbrowser.open(url)
+                    if not webbrowser.open(url):
+                        print(f"请在浏览器打开：{url}")
                     return
         except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
             time.sleep(0.25)
+    print(f"等待服务超时，请手动在浏览器打开：{url}")
 
 
 def _prompt_mode() -> str:
