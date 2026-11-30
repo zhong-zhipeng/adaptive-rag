@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib.util
 import os
 import shutil
@@ -26,7 +27,7 @@ def _wait_and_open(url: str, health_url: str, timeout: float = 30.0) -> None:
                 if resp.status == 200:
                     webbrowser.open(url)
                     return
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
             time.sleep(0.25)
 
 
@@ -70,7 +71,7 @@ def _ensure_rerank_and_reexec(args: argparse.Namespace) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Start Adaptive RAG and open the web UI.")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8002, help="Bind port (default: 8002)")
+    parser.add_argument("--port", type=int, default=8005, help="Bind port (default: 8005)")
     parser.add_argument(
         "--no-browser",
         action="store_true",
