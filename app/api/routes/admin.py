@@ -771,16 +771,19 @@ def _trace_step(
         return {
             "time": time,
             "stage": "精排完成",
-            "detail": f"候选 {event.get('candidates', '-')} 条 → 保留 {event.get('top_n', '-')} 条 · 最高分 {event.get('top_score', '-')}",
+            "detail": f"候选 {event.get('candidates', '-')} 条（去重）→ 保留 {event.get('top_n', '-')} 条 · 最高分 {event.get('top_score', '-')}",
             "duration": "",
             "kind": "rerank",
             "payload": _step_payload(event),
         }
     if message == "hybrid_retrieval_completed":
+        fused = event.get("fused", "-")
+        top_k = event.get("top_k", "-")
+        kept = min(fused, top_k) if isinstance(fused, int) and isinstance(top_k, int) else top_k
         return {
             "time": time,
             "stage": "混合召回",
-            "detail": f"BM25 {event.get('lexical', '-')} 条 + bge {event.get('dense', '-')} 条 → RRF 融合 {event.get('fused', '-')} 条",
+            "detail": f"BM25 {event.get('lexical', '-')} 条 + bge {event.get('dense', '-')} 条 → RRF 去重 {fused} 条 → 取前 {kept} 条",
             "duration": f"{event.get('latency_ms', 0)} ms",
             "kind": "retrieval",
             "payload": _step_payload(event),
