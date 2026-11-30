@@ -6,7 +6,7 @@
 
 ## 本地运行
 
-需要 Node.js 与 npm。先在仓库根目录启动 FastAPI（`http://127.0.0.1:8002`），再新开一个终端执行：
+需要 Node.js 与 npm。先在仓库根目录启动 FastAPI（`http://127.0.0.1:8005`），再新开一个终端执行：
 
 ```bash
 cd frontend
@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173`。Vite 默认将 `/api` 代理到 `http://127.0.0.1:8002`，也可通过 `VITE_API_BASE` 指定其他后端地址。
+浏览器打开 `http://127.0.0.1:5173`。Vite 默认将 `/api` 代理到 `http://127.0.0.1:8005`，也可通过 `VITE_API_BASE` 指定其他后端地址。
 
 上述命令在 macOS、Linux 与 Windows PowerShell 中相同。
 

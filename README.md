@@ -101,7 +101,7 @@ python -m app.run
 前端开发热更新模式（另开两个终端）：
 
 ```bash
-uv run uvicorn app.asgi:app --reload --port 8002
+uv run uvicorn app.asgi:app --reload --port 8005
 ```
 
 ```bash
@@ -109,7 +109,7 @@ cd frontend
 npm run dev
 ```
 
-开发模式浏览器访问 `http://127.0.0.1:5173`（Vite 会将 `/api` 代理到 `http://127.0.0.1:8002`）。也可在根目录运行 `uv run python -m app.cli` 进入终端对话。
+开发模式浏览器访问 `http://127.0.0.1:5173`（Vite 会将 `/api` 代理到 `http://127.0.0.1:8005`）。也可在根目录运行 `uv run python -m app.cli` 进入终端对话。
 
 ## 配置示例
 
@@ -146,7 +146,7 @@ API 快速调用示例：
 **macOS / Linux**
 
 ```bash
-curl -s http://127.0.0.1:8002/api/v1/chat \
+curl -s http://127.0.0.1:8005/api/v1/chat \
   -H 'content-type: application/json' \
   -d '{"message":"定制商品过了七天，但有质量问题还能退吗？","user_id":"u_demo"}'
 ```
@@ -154,7 +154,7 @@ curl -s http://127.0.0.1:8002/api/v1/chat \
 **Windows PowerShell**
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8002/api/v1/chat `
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8005/api/v1/chat `
   -ContentType "application/json" `
   -Body '{"message":"定制商品过了七天，但有质量问题还能退吗？","user_id":"u_demo"}'
 ```
