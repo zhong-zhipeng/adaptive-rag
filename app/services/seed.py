@@ -60,7 +60,7 @@ async def seed_demo_data(session: AsyncSession, *, reset: bool = False) -> None:
             total_cents=7900,
             created_at=now - timedelta(hours=5),
             paid_at=now - timedelta(hours=5),
-            receiver_city="杭州",
+            receiver_city="深圳",
         ),
         OrderRow(
             order_id="ORD10002",
@@ -71,7 +71,7 @@ async def seed_demo_data(session: AsyncSession, *, reset: bool = False) -> None:
             paid_at=now - timedelta(days=3),
             shipped_at=now - timedelta(days=2),
             tracking_no="SF1234567890",
-            receiver_city="上海",
+            receiver_city="深圳",
         ),
         OrderRow(
             order_id="ORD10003",
@@ -83,7 +83,7 @@ async def seed_demo_data(session: AsyncSession, *, reset: bool = False) -> None:
             shipped_at=now - timedelta(days=19),
             delivered_at=now - timedelta(days=12),
             tracking_no="YT998877",
-            receiver_city="北京",
+            receiver_city="深圳",
         ),
     ]
     for order in orders:
