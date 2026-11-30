@@ -14,7 +14,7 @@
 
 ## 快速开始
 
-在 macOS 打开「终端」、Windows 打开 PowerShell 后依次执行：
+在终端中（macOS「终端」/ Windows PowerShell 或 CMD）依次执行：
 
 ```bash
 git clone https://github.com/zhong-zhipeng/adaptive-rag.git
@@ -43,7 +43,7 @@ docker compose up --build -d
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-**Windows PowerShell**
+**Windows（PowerShell / CMD 通用）**
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
@@ -73,7 +73,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
-cd frontend && npm ci && npm run build && cd ..
+cd frontend
+npm ci
+npm run build
+cd ..
 python -m app.run
 ```
 
@@ -84,7 +87,10 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install --upgrade pip
 pip install -e .
-cd frontend; npm ci; npm run build; cd ..
+cd frontend
+npm ci
+npm run build
+cd ..
 python -m app.run
 ```
 
