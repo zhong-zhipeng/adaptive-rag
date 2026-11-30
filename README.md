@@ -49,19 +49,13 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-安装完成后运行：
-
-**macOS / Linux**
+安装完成后运行（macOS / Linux / Windows PowerShell / CMD 通用）：
 
 ```bash
-cd frontend && npm ci && npm run build && cd ..
-uv run python -m app.run
-```
-
-**Windows PowerShell**
-
-```powershell
-cd frontend; npm ci; npm run build; cd ..
+cd frontend
+npm ci
+npm run build
+cd ..
 uv run python -m app.run
 ```
 
