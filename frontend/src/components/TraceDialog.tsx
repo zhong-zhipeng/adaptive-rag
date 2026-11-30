@@ -65,7 +65,7 @@ export function TraceDialog({ traceId, query, onClose, onOpenReport }: TraceDial
       <Activity size={17} />
       <span className="doc-dialog-title">执行过程</span>
       <span className="trace-id-chip" title={traceId}>{traceId}</span>
-      {onOpenReport && <button className="icon-button" onClick={onOpenReport} aria-label="新标签展开完整报告" title="新标签展开完整报告（含向量分布图）"><ExternalLink size={15} /></button>}
+      {onOpenReport && <button className="icon-button" onClick={onOpenReport} aria-label="展开完整报告" title="展开完整报告（含向量分布图）"><ExternalLink size={15} /></button>}
       <button className="icon-button" onClick={() => void copyId()} aria-label="复制 trace_id" title={copied ? "已复制" : "复制 trace_id"}>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
       <button className="icon-button" onClick={onClose} aria-label="关闭执行过程" title="关闭"><X size={17} /></button>
     </div>

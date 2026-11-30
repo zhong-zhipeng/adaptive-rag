@@ -338,6 +338,13 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .fatal-error p { margin: 0; color: var(--muted); font-size: 14px; }
 .fatal-error button { margin-top: 8px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--primary); color: var(--primary-text); }
 
+.page-overlay { position: fixed; z-index: 120; inset: 0; display: flex; flex-direction: column; background: var(--canvas); }
+.page-overlay-bar { height: 50px; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 18px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.page-overlay-back { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 500; transition: background 0.12s; }
+.page-overlay-back:hover { background: var(--surface-hover); }
+.page-overlay-title { font-size: 13px; font-weight: 600; color: var(--muted); }
+.page-overlay-frame { flex: 1; width: 100%; border: 0; background: var(--canvas); }
+
 @media (max-width: 900px) {
   .doc-dialog { flex-basis: min(440px, 50vw); width: min(440px, 50vw); }
   .trace-dialog { flex-basis: min(500px, 58vw); width: min(500px, 58vw); }

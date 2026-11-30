@@ -1065,6 +1065,7 @@ tbody tr:last-child td{border-bottom:0}
 <header class="topbar"><div class="topbar-in">
   <span class="brand-dot">A</span><b>Adaptive RAG</b><span class="sep">/</span><span class="sub">知识库</span>
   <div class="topbar-right">
+    <button class="btn" id="fsBtn" onclick="toggleFs()">全屏</button>
     <button class="btn" id="themeBtn" onclick="toggleTheme()">深色</button>
     <a class="btn" href="/" style="text-decoration:none">返回工作台</a>
   </div>
@@ -1091,7 +1092,10 @@ const base='/api/v1/admin';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('adaptive-rag-theme',t);}catch(e){}document.getElementById('themeBtn').textContent=t==='dark'?'浅色':'深色';}
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+function toggleFs(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else{document.documentElement.requestFullscreen?.().catch(()=>{});}}
+document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('fsBtn');if(b)b.textContent=document.fullscreenElement?'退出全屏':'全屏';});
 applyTheme((()=>{try{return localStorage.getItem('adaptive-rag-theme')==='dark'?'dark':'light';}catch(e){return 'light';}})());
+if(window.self!==window.top){const tb=document.querySelector('.topbar');if(tb)tb.hidden=true;}
 let allDocs=[];
 function renderDocs(q){
   const kw=(q||'').trim().toLowerCase();

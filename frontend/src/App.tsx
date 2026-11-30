@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Headphones, Maximize2, Minimize2, Moon, Package, PanelLeftOpen, Receipt, RotateCcw, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, Ban, Package, Maximize2, Minimize2, Moon, PanelLeftOpen, RotateCcw, ShieldCheck, Sun } from "lucide-react";
 import { checkHealth, getCapabilities, getLLMConfig, type LLMConfig } from "./lib/api";
 import { useChat } from "./hooks/useChat";
 import { Composer } from "./components/Composer";
@@ -15,10 +15,10 @@ import type { ActionProposal, Capabilities } from "./types";
 type RightPanel = { type: "doc"; documentId: string; section: string | null } | { type: "trace"; traceId: string; query: string; answer: string } | null;
 
 const SUGGESTIONS = [
-  { Icon: RotateCcw, title: "退货政策", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
-  { Icon: Package, title: "物流进度", prompt: "帮我查一下 ORD10002 的物流进度" },
-  { Icon: Receipt, title: "支付与发票", prompt: "电子发票一般多久可以开具？" },
-  { Icon: Headphones, title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
+  { Icon: RotateCcw, title: "政策检索", prompt: "定制商品过了七天，但有质量问题还能退吗？" },
+  { Icon: Package, title: "物流查询", prompt: "帮我查一下 ORD10002 的物流进度" },
+  { Icon: ShieldCheck, title: "取消订单", prompt: "帮我取消订单 ORD10001" },
+  { Icon: Ban, title: "无答案拒答", prompt: "你们平台支持用比特币支付吗？" },
 ];
 
 function App() {
@@ -27,6 +27,7 @@ function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [panel, setPanel] = useState<RightPanel>(null);
+  const [overlay, setOverlay] = useState<{ title: string; url: string } | null>(null);
   const [draft, setDraft] = useState("");
   const [healthy, setHealthy] = useState<boolean | null>(null);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
@@ -76,7 +77,7 @@ function App() {
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === "Escape") { setSearchOpen(false); setSidebarOpen(false); setPanel(null); setSettingsOpen(false); }
+      if (event.key === "Escape") { setSearchOpen(false); setSidebarOpen(false); setPanel(null); setSettingsOpen(false); setOverlay(null); }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -111,7 +112,7 @@ function App() {
     : undefined;
 
   return <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} onContextMenu={handleContextMenu}>
-    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => window.open("/api/v1/admin/panel", "_blank", "noopener,noreferrer")} onOpenSettings={() => { setFirstRunSetup(false); setSettingsOpen(true); }} theme={theme} />
+    <Sidebar conversations={chat.conversations} activeId={chat.active?.id ?? null} open={sidebarOpen} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNew={newChat} onSelect={selectChat} onRemove={chat.remove} onSearch={() => setSearchOpen(true)} onTheme={toggleTheme} onOpenPanel={() => setOverlay({ title: "知识库", url: "/api/v1/admin/panel" })} onOpenSettings={() => { setFirstRunSetup(false); setSettingsOpen(true); }} theme={theme} />
     <main className="main-panel">
       <header className="topbar">
         <button className="icon-button open-sidebar" aria-label="打开侧栏" title="打开侧栏" onClick={() => { setSidebarCollapsed(false); setSidebarOpen(true); }}><PanelLeftOpen size={18} strokeWidth={1.6} /></button>
@@ -140,7 +141,17 @@ function App() {
       onSaved={(cfg) => { setLlmConfig(cfg); setSettingsOpen(false); setFirstRunSetup(false); try { localStorage.setItem("adaptive-rag-llm-skipped", "1"); } catch { /* ignore */ } void getCapabilities().then((caps) => { if (caps) setCapabilities(caps); }); }}
     />}
     {panel?.type === "doc" && <DocumentDialog documentId={panel.documentId} section={panel.section} onClose={() => setPanel(null)} />}
-    {panel?.type === "trace" && <TraceDialog traceId={panel.traceId} query={panel.query} onClose={() => setPanel(null)} onOpenReport={() => { try { sessionStorage.setItem(`report_answer_${panel.traceId}`, panel.answer); } catch { /* 存储不可用时报告页回退到空 */ } window.open(`/api/v1/admin/report/${encodeURIComponent(panel.traceId)}`, "_blank", "noopener,noreferrer"); }} />}
+    {panel?.type === "trace" && <TraceDialog traceId={panel.traceId} query={panel.query} onClose={() => setPanel(null)} onOpenReport={() => { try { sessionStorage.setItem(`report_answer_${panel.traceId}`, panel.answer); } catch { /* 存储不可用时报告页回退到空 */ } setOverlay({ title: "完整报告", url: `/api/v1/admin/report/${encodeURIComponent(panel.traceId)}` }); }} />}
+    {overlay && <div className="page-overlay" role="dialog" aria-modal="true" aria-label={overlay.title}>
+      <div className="page-overlay-bar">
+        <button className="page-overlay-back" type="button" onClick={() => setOverlay(null)}>
+          <ArrowLeft size={15} strokeWidth={1.8} />
+          <span>返回工作台</span>
+        </button>
+        <span className="page-overlay-title">{overlay.title}</span>
+      </div>
+      <iframe className="page-overlay-frame" src={overlay.url} title={overlay.title} />
+    </div>}
   </div>;
 }
 
